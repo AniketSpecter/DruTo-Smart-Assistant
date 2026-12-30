@@ -12,7 +12,7 @@ Set-Location $root
 gh auth status 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0) {
     Write-Host "GitHub CLI needs fresh authentication. Opening browser sign-in..." -ForegroundColor Cyan
-    gh auth login -h github.com -p https -w
+    gh auth login -h github.com -p https -w -s workflow
 }
 
 # 2. Create public repository & push main branch if remote doesn't exist
