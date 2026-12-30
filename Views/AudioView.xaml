@@ -1,0 +1,98 @@
+<UserControl x:Class="AniketTools.Views.AudioView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+        <StackPanel>
+            <!-- Windows Now Playing (SMTC) Media Card -->
+            <Border Style="{StaticResource HeroBentoCard}" Margin="0,0,0,10" Padding="13,11">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1"
+                            Width="42" Height="42" CornerRadius="11" Margin="0,0,12,0">
+                        <TextBlock Text="&#xEC4F;" Style="{StaticResource IconGlyph}" FontSize="19" Foreground="{DynamicResource AccentBrush}"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="MediaTitleText" Text="Nothing Playing" FontSize="13.5" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="MediaArtistText" Text="Spotify, YouTube, or Windows Media appears here" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="&#xE892;" Style="{StaticResource HeaderIconButton}" Margin="0,0,4,0" ToolTip="Previous" Click="MediaPrev_Click"/>
+                        <Button x:Name="MediaPlayPauseBtn" Content="&#xE768;" Style="{StaticResource HeaderAccentIconButton}" Width="34" Height="32" Margin="0,0,4,0" ToolTip="Play / Pause" Click="MediaPlayPause_Click"/>
+                        <Button Content="&#xE893;" Style="{StaticResource HeaderIconButton}" ToolTip="Next" Click="MediaNext_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Built-in Ambient Soundtrack & SFX Card -->
+            <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <TextBlock Text="BUILT-IN AMBIENT SOUNDTRACK &amp; UI SFX" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                        <Button x:Name="AmbPlayBtn" Content="▶ Play" Style="{StaticResource AccentButton}" Padding="10,3" FontSize="11" HorizontalAlignment="Right" Click="AmbToggle_Click"/>
+                    </Grid>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="AmbTrackCombo" SelectionChanged="AmbTrack_Changed">
+                            <ComboBoxItem Content="Anime Lo-Fi Chill" Tag="AnimeLoFi"/>
+                            <ComboBoxItem Content="Cyberpunk Synthwave" Tag="CyberpunkSynth"/>
+                            <ComboBoxItem Content="Car Racing Turbo Drive" Tag="RacingTurbo"/>
+                            <ComboBoxItem Content="Focus Rain &amp; Chimes" Tag="FocusRain"/>
+                            <ComboBoxItem Content="Custom Local Audio File (.mp3/.wav)" Tag="CustomFile"/>
+                            <ComboBoxItem Content="Off (Muted)" Tag="Off"/>
+                        </ComboBox>
+                        <Button Grid.Column="1" Content="Browse…" Style="{StaticResource SoftButton}" Margin="6,0,0,0" Click="BrowseCustomAudio_Click"/>
+                    </Grid>
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="90"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="38"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Music Volume" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                        <Slider x:Name="AmbVolumeSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="35" VerticalAlignment="Center" ValueChanged="AmbVolume_Changed"/>
+                        <TextBlock x:Name="AmbVolumeText" Grid.Column="2" Text="35%" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <CheckBox x:Name="UiSfxCheck" Content="Enable Subtle UI Click &amp; Chime Sound Effects" Click="UiSfx_Changed"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Master Volume Card -->
+            <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10">
+                <StackPanel>
+                    <Grid Margin="0,0,0,6">
+                        <StackPanel>
+                            <TextBlock Text="SYSTEM MASTER VOLUME" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="DefaultDeviceText" Text="Loading output device..." FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <Button Content="&#xE72C;" Style="{StaticResource HeaderIconButton}" HorizontalAlignment="Right" VerticalAlignment="Top" ToolTip="Refresh Audio" Click="Refresh_Click"/>
+                    </Grid>
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="42"/>
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="MasterMuteBtn" Content="&#xE767;" Style="{StaticResource HeaderIconButton}" Margin="0,0,10,0" Click="MasterMute_Click"/>
+                        <Slider x:Name="MasterVolumeSlider" Grid.Column="1" Minimum="0" Maximum="100" VerticalAlignment="Center" ValueChanged="MasterVolume_Changed"/>
+                        <TextBlock x:Name="MasterPercentText" Grid.Column="2" Text="0%" FontWeight="Bold" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" FontFamily="Consolas"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Output Device Switcher -->
+            <TextBlock Text="OUTPUT DEVICES (1-CLICK SWITCH)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,0,0,6"/>
+            <StackPanel x:Name="DevicesPanel" Margin="0,0,0,10"/>
+
+            <!-- Per-App Volume Mixer -->
+            <TextBlock Text="PER-APP VOLUME MIXER" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,0,0,6"/>
+            <StackPanel x:Name="AppsPanel"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

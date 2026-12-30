@@ -1,0 +1,88 @@
+<Window x:Class="AniketTools.Windows.TaskbarPillWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="clr-namespace:AniketTools.Controls"
+        Title="AniketTools Pill v2"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        AllowDrop="True">
+    <Border x:Name="PillBorder"
+            Background="{DynamicResource PillBgBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1.15"
+            CornerRadius="20"
+            Padding="11,5"
+            Margin="4"
+            Cursor="Hand">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.32" Color="Black"/>
+        </Border.Effect>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <!-- Weather Section (Crisp Multi-Color Vector Art) -->
+            <StackPanel x:Name="WeatherPanel" Orientation="Horizontal" VerticalAlignment="Center">
+                <ctrl:VectorWeatherIcon x:Name="PillWeatherArt" Width="26" Height="26" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                <StackPanel VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="TempText" Text="--°" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <Border x:Name="AqiBadge"
+                                Margin="5,0,0,0"
+                                Padding="5,1"
+                                CornerRadius="6"
+                                Background="#22C55E"
+                                VerticalAlignment="Center"
+                                Visibility="Collapsed">
+                            <TextBlock x:Name="AqiBadgeText" Text="AQI 0" FontSize="9" FontWeight="Bold" Foreground="#071018"/>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock x:Name="ConditionShortText" Text="Loading..." FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" MaxWidth="105" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Divider 1 -->
+            <Rectangle x:Name="Div1" Width="1" Height="22" Fill="{DynamicResource BorderBrush}" Margin="9,0" VerticalAlignment="Center"/>
+
+            <!-- Connection + Live Speed + Optional Today Data -->
+            <StackPanel x:Name="NetSection" Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel x:Name="ConnPanel" VerticalAlignment="Center" Margin="0,0,7,0">
+                    <TextBlock x:Name="ConnIcon" Text="&#xE701;" FontFamily="{StaticResource FluentIconFont}" FontSize="12" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="ConnLabel" Text="Wi-Fi" FontSize="8.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel x:Name="NetPanel" VerticalAlignment="Center">
+                    <TextBlock x:Name="NetDownText" Text="↓ 0 KB/s" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" FontFamily="Consolas"/>
+                    <TextBlock x:Name="NetUpText" Text="↑ 0 KB/s" FontSize="10" Foreground="{DynamicResource SuccessBrush}" FontFamily="Consolas"/>
+                </StackPanel>
+                <Border x:Name="TodayDataPill" Margin="7,0,0,0" Padding="6,2" CornerRadius="8" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" VerticalAlignment="Center" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="TODAY" FontSize="7.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="TodayDataText" Text="0 MB" FontSize="9.5" FontWeight="Bold" FontFamily="Consolas" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Divider 2 -->
+            <Rectangle x:Name="Div2" Width="1" Height="22" Fill="{DynamicResource BorderBrush}" Margin="9,0" VerticalAlignment="Center"/>
+
+            <!-- CPU & RAM Section -->
+            <StackPanel x:Name="SysPanel" VerticalAlignment="Center">
+                <TextBlock x:Name="CpuText" Text="CPU 0%" FontSize="10" FontWeight="SemiBold" FontFamily="Consolas"/>
+                <TextBlock x:Name="RamText" Text="RAM 0%" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" FontFamily="Consolas"/>
+            </StackPanel>
+
+            <!-- Active Status Indicators (Fluent Icons) -->
+            <TextBlock x:Name="MusicBadge" Text="&#xEC4F;" FontFamily="{StaticResource FluentIconFont}" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center"
+                       Foreground="{DynamicResource AccentBrush}" Visibility="Collapsed" ToolTip="Ambient Music Playing"/>
+            <TextBlock x:Name="CaffeineBadge" Text="&#xEC32;" FontFamily="{StaticResource FluentIconFont}" FontSize="12.5" Margin="7,0,0,0" VerticalAlignment="Center"
+                       Foreground="{DynamicResource WarningBrush}" Visibility="Collapsed" ToolTip="Caffeine Keep-Awake Active"/>
+            <Border x:Name="ShelfBadge" Margin="6,0,0,0" Padding="5,1" CornerRadius="8"
+                    Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBorderBrush}"
+                    BorderThickness="1" VerticalAlignment="Center" Visibility="Collapsed" ToolTip="Files parked in Drop Shelf">
+                <TextBlock x:Name="ShelfBadgeText" Text="0" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+            </Border>
+        </StackPanel>
+    </Border>
+</Window>

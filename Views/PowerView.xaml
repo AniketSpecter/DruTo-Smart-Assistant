@@ -1,0 +1,100 @@
+<UserControl x:Class="AniketTools.Views.PowerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+        <StackPanel>
+            <!-- 1. Caffeine Keep-Awake -->
+            <Border Style="{StaticResource HeroBentoCard}" Margin="0,0,0,10">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="CAFFEINE — KEEP PC &amp; SCREEN AWAKE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                            <TextBlock x:Name="CaffeineStatusText" Text="Inactive — Normal Windows sleep active" FontSize="12.5" FontWeight="SemiBold" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <Button x:Name="CaffeineToggleBtn" Content="Turn ON" Style="{StaticResource AccentButton}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="14,7" Click="CaffeineToggle_Click"/>
+                    </Grid>
+                    <UniformGrid Columns="5">
+                        <Button Content="30m" Style="{StaticResource SoftButton}" Margin="0,0,4,0" Click="CaffeinePreset_Click" Tag="30"/>
+                        <Button Content="1 hr" Style="{StaticResource SoftButton}" Margin="2,0,2,0" Click="CaffeinePreset_Click" Tag="60"/>
+                        <Button Content="2 hr" Style="{StaticResource SoftButton}" Margin="2,0,2,0" Click="CaffeinePreset_Click" Tag="120"/>
+                        <Button Content="Forever" Style="{StaticResource SoftButton}" Margin="2,0,2,0" Click="CaffeinePreset_Click" Tag="0"/>
+                        <Button Content="Off" Style="{StaticResource SoftButton}" Margin="4,0,0,0" Click="CaffeineOff_Click"/>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- 2. Pomodoro Focus Timer -->
+            <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <StackPanel>
+                            <TextBlock Text="FOCUS / POMODORO TIMER" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="PomoPhaseText" Text="Ready for a 25m Focus Sprint" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <TextBlock x:Name="PomoTimeText" Text="25:00" FontSize="26" FontWeight="Bold" FontFamily="Consolas" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <UniformGrid Columns="4">
+                        <Button Content="25m Focus" Style="{StaticResource AccentButton}" Margin="0,0,4,0" Click="PomoWork_Click"/>
+                        <Button Content="5m Break" Style="{StaticResource SoftButton}" Margin="2,0,2,0" Click="PomoBreak_Click"/>
+                        <Button x:Name="PomoPauseBtn" Content="Pause" Style="{StaticResource SoftButton}" Margin="2,0,2,0" Click="PomoPause_Click"/>
+                        <Button Content="Reset" Style="{StaticResource SoftButton}" Margin="4,0,0,0" Click="PomoReset_Click"/>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- 3. Windows Power Plans & Quick Power -->
+            <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="WINDOWS POWER PLANS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,7"/>
+                    <UniformGrid Columns="3" Margin="0,0,0,10">
+                        <Button Content="Power Saver" Style="{StaticResource SoftButton}" Margin="0,0,4,0" Click="PowerPlan_Click" Tag="saver"/>
+                        <Button Content="Balanced" Style="{StaticResource SoftButton}" Margin="2,0,2,0" Click="PowerPlan_Click" Tag="balanced"/>
+                        <Button Content="High Perf" Style="{StaticResource SoftButton}" Margin="4,0,0,0" Click="PowerPlan_Click" Tag="high"/>
+                    </UniformGrid>
+                    <TextBlock Text="INSTANT POWER ACTIONS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,7"/>
+                    <UniformGrid Columns="2">
+                        <Button Content="Lock PC" Style="{StaticResource SoftButton}" Margin="0,0,4,0" Click="InstantLock_Click"/>
+                        <Button Content="Sleep Now" Style="{StaticResource SoftButton}" Margin="4,0,0,0" Click="InstantSleep_Click"/>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- 4. Smart Scheduled Power Timer -->
+            <Border Style="{StaticResource BentoCard}">
+                <StackPanel>
+                    <TextBlock Text="SMART SHUTDOWN / RESTART TIMER" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                    <Border x:Name="ActiveTimerBanner" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,8" Visibility="Collapsed">
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock x:Name="ActiveTimerLabel" Text="Shutdown in 30m" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                <TextBlock x:Name="ActiveTimerEta" Text="Scheduled for --:--" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            </StackPanel>
+                            <Button Content="Cancel" Style="{StaticResource SoftButton}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="CancelTimer_Click"/>
+                        </Grid>
+                    </Border>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="110"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="PowerActionCombo" SelectedIndex="0">
+                            <ComboBoxItem Content="Shutdown"/>
+                            <ComboBoxItem Content="Restart"/>
+                            <ComboBoxItem Content="Sleep"/>
+                            <ComboBoxItem Content="Lock"/>
+                        </ComboBox>
+                        <TextBox x:Name="CustomMinutesBox" Grid.Column="2" Style="{StaticResource ModernTextBox}" Text="30" ToolTip="Delay in minutes"/>
+                    </Grid>
+                    <UniformGrid Columns="4" Margin="0,0,0,8">
+                        <Button Content="15m" Style="{StaticResource SoftButton}" Margin="0,0,4,0" Click="TimerPreset_Click" Tag="15"/>
+                        <Button Content="30m" Style="{StaticResource SoftButton}" Margin="2,0,2,0" Click="TimerPreset_Click" Tag="30"/>
+                        <Button Content="1 hr" Style="{StaticResource SoftButton}" Margin="2,0,2,0" Click="TimerPreset_Click" Tag="60"/>
+                        <Button Content="2 hr" Style="{StaticResource SoftButton}" Margin="4,0,0,0" Click="TimerPreset_Click" Tag="120"/>
+                    </UniformGrid>
+                    <Button Content="Start Scheduled Timer" Style="{StaticResource AccentButton}" Padding="12,8" Click="StartTimer_Click"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,20 @@
+# .NET / Visual Studio
+bin/
+obj/
+publish/
+dist/
+release/
+*.user
+*.suo
+*.cache
+.vs/
+.vscode/
+
+# Secrets & local runtime files
+.env
+*.log
+crash.log
+settings.json
+weather_cache.json
+network_usage.json
+rgb_profiles.json

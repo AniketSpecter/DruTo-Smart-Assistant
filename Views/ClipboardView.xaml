@@ -1,0 +1,44 @@
+<UserControl x:Class="AniketTools.Views.ClipboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,8">
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="HistoryTabBtn" Content="History" Style="{StaticResource AccentButton}" Padding="12,5" Margin="0,0,6,0" Click="ShowHistory_Click"/>
+                <Button x:Name="SnippetsTabBtn" Content="Pinned Snippets" Style="{StaticResource SoftButton}" Padding="12,5" Click="ShowSnippets_Click"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="7" Padding="7,4" Margin="0,0,6,0" VerticalAlignment="Center">
+                    <TextBlock Text="Ctrl+Alt+V" FontSize="10" FontFamily="Consolas" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                </Border>
+                <Button Content="Plain Text" ToolTip="Strip formatting from current clipboard" Style="{StaticResource SoftButton}" Padding="9,5" Margin="0,0,5,0" Click="StripFormatting_Click"/>
+                <Button x:Name="ClearHistoryBtn" Content="&#xE74D;" ToolTip="Clear Clipboard History" Style="{StaticResource HeaderIconButton}" Click="ClearHistory_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,0,0,8">
+            <TextBox x:Name="SearchBox" Style="{StaticResource ModernTextBox}" TextChanged="SearchBox_TextChanged" ToolTip="Filter clipboard history…"/>
+            <Border x:Name="AddSnippetPanel" Style="{StaticResource BentoCard}" Padding="10" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBox x:Name="SnippetTitleBox" Style="{StaticResource ModernTextBox}" Margin="0,0,0,6" ToolTip="Snippet Title"/>
+                    <TextBox x:Name="SnippetContentBox" Style="{StaticResource ModernTextBox}" AcceptsReturn="True" Height="56" TextWrapping="Wrap" Margin="0,0,0,7" ToolTip="Snippet Content"/>
+                    <Button Content="Save Pinned Snippet" Style="{StaticResource AccentButton}" HorizontalAlignment="Right" Padding="12,5" Click="AddSnippet_Click"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <ScrollViewer x:Name="HistoryScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="HistoryStack"/>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="SnippetsScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+            <StackPanel x:Name="SnippetsStack"/>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

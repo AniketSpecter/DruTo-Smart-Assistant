@@ -1,0 +1,232 @@
+<UserControl x:Class="AniketTools.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:AniketTools.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+        <StackPanel>
+            <!-- Companion Avatar + Greeting Hero Banner -->
+            <Border x:Name="CompanionCard" Style="{StaticResource HeroBentoCard}" Margin="0,0,0,10" Padding="14,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Circular Theme Avatar -->
+                    <Border x:Name="AvatarRing"
+                            Width="62" Height="62"
+                            CornerRadius="31"
+                            BorderBrush="{DynamicResource AccentBrush}"
+                            BorderThickness="2"
+                            Margin="0,0,14,0"
+                            Cursor="Hand"
+                            ToolTip="Click to switch Avatar / Theme"
+                            MouseLeftButtonUp="Avatar_Click">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#00F0FF" BlurRadius="14" ShadowDepth="0" Opacity="0.45"/>
+                        </Border.Effect>
+                        <Grid>
+                            <Ellipse x:Name="AvatarEllipse">
+                                <Ellipse.Fill>
+                                    <ImageBrush x:Name="AvatarImageBrush" Stretch="UniformToFill"/>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <TextBlock x:Name="AvatarFallbackText" Text="A" FontSize="24" FontWeight="ExtraBold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Greeting + Theme Tag -->
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1"
+                                CornerRadius="6" Padding="7,2" HorizontalAlignment="Left" Margin="0,0,0,5">
+                            <TextBlock x:Name="ThemeTagText" Text="CYBERPUNK 2077 // NEON OS" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                        </Border>
+                        <TextBlock x:Name="GreetingText" Text="Welcome back, Aniket!" FontSize="16" FontWeight="Bold"/>
+                        <TextBlock x:Name="LiveDateText" Text="Friday, Dec 25 • System Ready" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+
+                    <!-- Live Clock & Quick Theme Cycler -->
+                    <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBlock x:Name="LiveClockText" Text="16:20" FontSize="24" FontWeight="Bold" HorizontalAlignment="Right" FontFamily="Consolas"/>
+                        <Button Content="Switch Theme" Style="{StaticResource SoftButton}" Padding="8,3" FontSize="10.5" Margin="0,4,0,0" Click="CycleTheme_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Row 1: Weather Tile + Internet Connection & Usage Tile -->
+            <Grid Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Weather Glance Bento Card -->
+                <Border Grid.Column="0" Style="{StaticResource BentoCard}" Cursor="Hand" MouseLeftButtonUp="OpenWeather_Click">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,6">
+                            <TextBlock Text="WEATHER &amp; AQI" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <Border x:Name="HomeAqiPill" CornerRadius="6" Padding="6,1.5" Background="#22C55E" HorizontalAlignment="Right">
+                                <TextBlock x:Name="HomeAqiText" Text="AQI --" FontSize="9.5" FontWeight="Bold" Foreground="#071018"/>
+                            </Border>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <ctrl:VectorWeatherIcon x:Name="HomeWeatherArt" Width="52" Height="52" Margin="0,0,10,0"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="HomeTempText" Text="--°C" FontSize="26" FontWeight="Bold" LineHeight="28"/>
+                                <TextBlock x:Name="HomeCondText" Text="Loading..." FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="HomeCityText" Text="--" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Internet Intelligence Bento Card -->
+                <Border Grid.Column="2" Style="{StaticResource BentoCard}" Cursor="Hand" MouseLeftButtonUp="OpenMonitor_Click">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,6">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock x:Name="HomeNetIcon" Text="&#xE701;" FontFamily="{StaticResource FluentIconFont}" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="HomeNetTypeText" Text="Wi-Fi" FontSize="10.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxWidth="140"/>
+                            </StackPanel>
+                            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="6" Padding="5,1.5" HorizontalAlignment="Right">
+                                <TextBlock x:Name="HomePingText" Text="-- ms" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" FontFamily="Consolas"/>
+                            </Border>
+                        </Grid>
+
+                        <UniformGrid Columns="2" Margin="0,2,0,6">
+                            <StackPanel>
+                                <TextBlock Text="↓ DOWN" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="HomeDownText" Text="0 KB/s" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" FontFamily="Consolas"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="↑ UP" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="HomeUpText" Text="0 KB/s" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" FontFamily="Consolas"/>
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="7" Padding="7,4">
+                            <Grid>
+                                <TextBlock Text="Used Today" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="HomeTodayUsageText" Text="0 MB" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Right" FontFamily="Consolas"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Row 2: System Performance Radial Gauges -->
+            <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10" Cursor="Hand" MouseLeftButtonUp="OpenMonitor_Click">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <TextBlock Text="SYSTEM TELEMETRY" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="HomeHardwareFooter" Text="Battery: -- • Uptime: --" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <UniformGrid Columns="3">
+                        <ctrl:RadialGauge x:Name="HomeCpuGauge" Width="96" Height="96" Title="CPU" CenterValueText="0%" RingBrush="{DynamicResource AccentBrush}"/>
+                        <ctrl:RadialGauge x:Name="HomeRamGauge" Width="96" Height="96" Title="RAM" CenterValueText="0%" RingBrush="{DynamicResource Accent2Brush}"/>
+                        <ctrl:RadialGauge x:Name="HomeDiskGauge" Width="96" Height="96" Title="DISK C:" CenterValueText="0%" RingBrush="{DynamicResource SuccessBrush}"/>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- Row 3: Built-in Ambient Music Player Strip -->
+            <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10" Padding="12,9">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Background="{DynamicResource AccentSoftBrush}" Width="34" Height="34" CornerRadius="10" Margin="0,0,10,0">
+                        <TextBlock Text="&#xEC4F;" Style="{StaticResource IconGlyph}" FontSize="15" Foreground="{DynamicResource AccentBrush}"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="MusicTitleText" Text="Built-in Ambient Soundtrack" FontSize="12" FontWeight="Bold"/>
+                        <TextBlock x:Name="MusicSubText" Text="Anime Lo-Fi • Muted" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource SoftButton}" Padding="9,5" Margin="0,0,6,0" FontSize="11" Click="CycleMusic_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Next Track" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="&#xE893;" FontFamily="{StaticResource FluentIconFont}" FontSize="10" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="MusicPlayBtn" Style="{StaticResource AccentButton}" Padding="11,5" FontSize="11" Click="ToggleMusic_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="MusicPlayIcon" Text="&#xE768;" FontFamily="{StaticResource FluentIconFont}" FontSize="10" Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                <TextBlock x:Name="MusicPlayLabel" Text="Play" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Row 3.5: External Monitor Hardware Brightness (Native DDC/CI) -->
+            <Border x:Name="BrightnessCard" Style="{StaticResource BentoCard}" Margin="0,0,0,10" Padding="12,9">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="125"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="38"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="&#xE706;" FontFamily="{StaticResource FluentIconFont}" FontSize="15" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Monitor Brightness" FontSize="11.5" FontWeight="Bold"/>
+                        <TextBlock x:Name="MonitorNameSubText" Text="DDC/CI Display" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <Slider x:Name="HomeBrightnessSlider" Grid.Column="2" Minimum="0" Maximum="100" Value="80" VerticalAlignment="Center" Margin="8,0" ValueChanged="HomeBrightness_Changed"/>
+                    <TextBlock x:Name="HomeBrightnessPct" Grid.Column="3" Text="80%" FontSize="11.5" FontWeight="Bold" FontFamily="Consolas" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- Row 4: Quick Action Command Chips -->
+            <TextBlock Text="QUICK ACTIONS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,0,0,6"/>
+            <UniformGrid Columns="3">
+                <Button x:Name="QuickCaffeineBtn" Style="{StaticResource SoftButton}" Margin="0,0,5,6" Padding="8,9" Click="QuickCaffeine_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xEC32;" FontFamily="{StaticResource FluentIconFont}" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                        <TextBlock x:Name="QuickCaffeineText" Text="Caffeine: Off" FontSize="11.5" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource SoftButton}" Margin="3,0,3,6" Padding="8,9" Click="QuickOcr_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8FE;" FontFamily="{StaticResource FluentIconFont}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Screen OCR" FontSize="11.5"/>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource SoftButton}" Margin="5,0,0,6" Padding="8,9" Click="QuickColor_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xEF3C;" FontFamily="{StaticResource FluentIconFont}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Color Picker" FontSize="11.5"/>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource SoftButton}" Margin="0,0,5,0" Padding="8,9" Click="QuickTrimRam_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource FluentIconFont}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="QuickRamTrimText" Text="Trim RAM" FontSize="11.5"/>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource SoftButton}" Margin="3,0,3,0" Padding="8,9" Click="QuickShelf_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8B7;" FontFamily="{StaticResource FluentIconFont}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Drop Shelf" FontSize="11.5"/>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource SoftButton}" Margin="5,0,0,0" Padding="8,9" Click="QuickMute_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE74F;" FontFamily="{StaticResource FluentIconFont}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Mute Audio" FontSize="11.5"/>
+                    </StackPanel>
+                </Button>
+            </UniformGrid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,159 @@
+{
+  "name": "AniketTools RGB AI Agent (OpenRGB Local Bridge)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "chat-trigger-1",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [180, 300]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You control Aniket's PC RGB lighting (ASRock B550 Pro4 + Cooler Master ARGB, ASUS TUF Gaming K3 keyboard, Logitech G502 HERO mouse) via the AniketTools local RGB API. Always call list_rgb_devices first if you need exact device IDs or supported mode names. Respect the 1.5s motherboard cooldown."
+        }
+      },
+      "id": "ai-agent-1",
+      "name": "RGB AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "toolDescription": "List all detected RGB devices, their zones, supported modes, and current hex colors.",
+        "method": "GET",
+        "url": "http://host.docker.internal:8765/devices",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-Key", "value": "aniket-rgb-local-key" }
+          ]
+        }
+      },
+      "id": "tool-list-devices",
+      "name": "list_rgb_devices",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [320, 540]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Set a solid hex color (#RRGGBB) on all RGB devices or a specific device_id and optional zone_id.",
+        "method": "POST",
+        "url": "http://host.docker.internal:8765/color",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-Key", "value": "aniket-rgb-local-key" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"device_id\": null, \"zone_id\": null, \"hex\": \"#00F0FF\"}"
+      },
+      "id": "tool-set-color",
+      "name": "set_rgb_color",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [500, 540]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Set a supported hardware lighting mode (e.g., Static, Breathing, Rainbow) with optional hex color and speed.",
+        "method": "POST",
+        "url": "http://host.docker.internal:8765/mode",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-Key", "value": "aniket-rgb-local-key" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"device_id\": null, \"mode\": \"Static\", \"hex\": \"#00F0FF\", \"speed\": null}"
+      },
+      "id": "tool-set-mode",
+      "name": "set_rgb_mode",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [680, 540]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Apply a saved RGB profile preset (gaming, coding, focus, anime_sakura, car_racing, alert_red, stealth).",
+        "method": "POST",
+        "url": "http://host.docker.internal:8765/profile/gaming",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-Key", "value": "aniket-rgb-local-key" }
+          ]
+        }
+      },
+      "id": "tool-apply-profile",
+      "name": "apply_rgb_profile",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [860, 540]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Turn off all PC RGB lights immediately (Stealth / #000000).",
+        "method": "POST",
+        "url": "http://host.docker.internal:8765/off",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-Key", "value": "aniket-rgb-local-key" }
+          ]
+        }
+      },
+      "id": "tool-rgb-off",
+      "name": "turn_rgb_off",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [1040, 540]
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [{ "node": "RGB AI Agent", "type": "main", "index": 0 }]
+      ]
+    },
+    "list_rgb_devices": {
+      "ai_tool": [
+        [{ "node": "RGB AI Agent", "type": "ai_tool", "index": 0 }]
+      ]
+    },
+    "set_rgb_color": {
+      "ai_tool": [
+        [{ "node": "RGB AI Agent", "type": "ai_tool", "index": 0 }]
+      ]
+    },
+    "set_rgb_mode": {
+      "ai_tool": [
+        [{ "node": "RGB AI Agent", "type": "ai_tool", "index": 0 }]
+      ]
+    },
+    "apply_rgb_profile": {
+      "ai_tool": [
+        [{ "node": "RGB AI Agent", "type": "ai_tool", "index": 0 }]
+      ]
+    },
+    "turn_rgb_off": {
+      "ai_tool": [
+        [{ "node": "RGB AI Agent", "type": "ai_tool", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

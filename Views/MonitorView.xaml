@@ -1,0 +1,175 @@
+<UserControl x:Class="AniketTools.Views.MonitorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:AniketTools.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+        <StackPanel>
+            <!-- 1. Active Internet Connection Intelligence Hero Card -->
+            <Border Style="{StaticResource HeroBentoCard}" Margin="0,0,0,10" Padding="14,11">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1"
+                            Width="44" Height="44" CornerRadius="12" Margin="0,0,12,0">
+                        <TextBlock x:Name="ConnectionIconGlyph" Text="&#xE701;" Style="{StaticResource IconGlyph}" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="ConnectionTitleText" Text="Detecting Network..." FontSize="14.5" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="ConnectionMetaText" Text="IP: -- • Link: --" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <Border Grid.Column="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="10,5" VerticalAlignment="Center">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="PING 1.1.1.1" FontSize="8.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="PingBadgeText" Text="-- ms" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" FontFamily="Consolas" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- 2. Real-Time Download & Upload Cards -->
+            <UniformGrid Columns="2" Margin="0,0,0,10">
+                <Border Style="{StaticResource BentoCard}" Margin="0,0,5,0">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="↓ DOWNLOAD" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="PeakDownText" Text="Peak 0 KB/s" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <TextBlock x:Name="DownloadSpeedText" Text="0 KB/s" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,3,0,2" FontFamily="Consolas"/>
+                        <TextBlock x:Name="SessionDownText" Text="Session: 0 MB" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource BentoCard}" Margin="5,0,0,0">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="↑ UPLOAD" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="PeakUpText" Text="Peak 0 KB/s" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <TextBlock x:Name="UploadSpeedText" Text="0 KB/s" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" Margin="0,3,0,2" FontFamily="Consolas"/>
+                        <TextBlock x:Name="SessionUpText" Text="Session: 0 MB" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- 3. Dual-Line Live Bandwidth Graph -->
+            <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10">
+                <StackPanel>
+                    <Grid Margin="0,0,0,6">
+                        <TextBlock Text="LIVE BANDWIDTH GRAPH" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" Margin="0,0,4,0"/>
+                            <TextBlock Text="Download" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,0"/>
+                            <Ellipse Width="7" Height="7" Fill="{DynamicResource SuccessBrush}" Margin="0,0,4,0"/>
+                            <TextBlock Text="Upload" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        </StackPanel>
+                    </Grid>
+                    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="6" Height="72">
+                        <Canvas x:Name="NetGraphCanvas" ClipToBounds="True">
+                            <Polygon x:Name="NetDownFill" Fill="{DynamicResource AccentSoftBrush}"/>
+                            <Polyline x:Name="NetDownLine" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" StrokeLineJoin="Round"/>
+                            <Polyline x:Name="NetUpLine" Stroke="{DynamicResource SuccessBrush}" StrokeThickness="1.7" StrokeLineJoin="Round"/>
+                        </Canvas>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- 4. Internet Data Usage Tracker (Session / Today / Month + Wi-Fi vs Ethernet + 7-Day Bars) -->
+            <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <TextBlock Text="INTERNET DATA USAGE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                        <Button Content="Reset Today" Style="{StaticResource SoftButton}" Padding="8,2" FontSize="10" HorizontalAlignment="Right" Click="ResetToday_Click"/>
+                    </Grid>
+
+                    <UniformGrid Columns="3" Margin="0,0,0,8">
+                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="9" Padding="9,7" Margin="0,0,4,0">
+                            <StackPanel>
+                                <TextBlock Text="Session" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="UsageSessionTotal" Text="0 MB" FontSize="14" FontWeight="Bold" FontFamily="Consolas"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="9" Padding="9,7" Margin="2,0,2,0">
+                            <StackPanel>
+                                <TextBlock Text="Today" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="UsageTodayTotal" Text="0 MB" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" FontFamily="Consolas"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="9" Padding="9,7" Margin="4,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="This Month" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="UsageMonthTotal" Text="0 MB" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource Accent2Brush}" FontFamily="Consolas"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <!-- Wi-Fi vs Ethernet Today Split -->
+                    <Grid Margin="0,0,0,6">
+                        <TextBlock x:Name="WifiEthSplitText" Text="Today Split — Wi-Fi: 0 MB  •  Ethernet: 0 MB" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock x:Name="CapPercentText" Text="0% of 500 GB cap" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <ProgressBar x:Name="MonthCapBar" Height="6" Maximum="100" Value="0" Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource SurfaceBrush}" BorderThickness="0" Margin="0,0,0,10"/>
+
+                    <!-- 7-Day Daily Bar Chart -->
+                    <TextBlock Text="LAST 7 DAYS CONSUMPTION" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                    <UniformGrid x:Name="DailyBarsGrid" Columns="7" Height="56"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 5. CPU, RAM, Disk Radial Gauges + Hardware Info -->
+            <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <TextBlock Text="CPU, MEMORY &amp; STORAGE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                        <Button x:Name="TrimRamBtn" Content="Trim Unused RAM" Style="{StaticResource AccentButton}" Padding="9,3" FontSize="10.5" HorizontalAlignment="Right" Click="TrimRam_Click"/>
+                    </Grid>
+                    <UniformGrid Columns="3" Margin="0,0,0,10">
+                        <ctrl:RadialGauge x:Name="CpuGauge" Width="96" Height="96" Title="CPU" CenterValueText="0%" RingBrush="{DynamicResource AccentBrush}"/>
+                        <ctrl:RadialGauge x:Name="RamGauge" Width="96" Height="96" Title="RAM" CenterValueText="0%" RingBrush="{DynamicResource Accent2Brush}"/>
+                        <ctrl:RadialGauge x:Name="DiskGauge" Width="96" Height="96" Title="DISK" CenterValueText="0%" RingBrush="{DynamicResource SuccessBrush}"/>
+                    </UniformGrid>
+
+                    <!-- Drives List -->
+                    <StackPanel x:Name="DrivesStack" Margin="0,0,0,8"/>
+
+                    <!-- Battery, Thermal, Uptime -->
+                    <UniformGrid Columns="3">
+                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="8,6" Margin="0,0,4,0">
+                            <StackPanel>
+                                <TextBlock Text="Battery" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="BatteryText" Text="AC Power" FontSize="12" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="8,6" Margin="2,0,2,0">
+                            <StackPanel>
+                                <TextBlock Text="Thermal" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="TempText" Text="N/A" FontSize="12" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="8,6" Margin="4,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Uptime" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="UptimeText" Text="0h 0m" FontSize="12" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- 6. Top 5 Resource-Hungry Apps -->
+            <Border Style="{StaticResource BentoCard}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <TextBlock Text="TOP 5 RESOURCE APPS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button x:Name="SortRamBtn" Content="By RAM" Style="{StaticResource AccentButton}" Padding="8,2" FontSize="10" Margin="0,0,4,0" Click="SortByRam_Click"/>
+                            <Button x:Name="SortCpuBtn" Content="By CPU" Style="{StaticResource SoftButton}" Padding="8,2" FontSize="10" Click="SortByCpu_Click"/>
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel x:Name="ProcessesStack"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

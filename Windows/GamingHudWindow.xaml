@@ -1,0 +1,131 @@
+<Window x:Class="AniketTools.Windows.GamingHudWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AniketTools Gaming HUD"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight">
+    <Border x:Name="HudShell"
+            Background="#DC0A0C14"
+            BorderBrush="{DynamicResource AccentBorderBrush}"
+            BorderThickness="1.2"
+            CornerRadius="14"
+            Padding="11,8"
+            Margin="4">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.45" Color="Black"/>
+        </Border.Effect>
+        <Grid x:Name="HudRootGrid">
+            <!-- LAYOUT 1: MICRO HORIZONTAL BAR -->
+            <StackPanel x:Name="MicroBarPanel" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                <StackPanel x:Name="MicroFpsGroup" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="FPS " FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="MicroFpsText" Text="--" FontSize="13" FontWeight="ExtraBold" Foreground="{DynamicResource SuccessBrush}" FontFamily="Consolas" VerticalAlignment="Center"/>
+                    <Rectangle Width="1" Height="14" Fill="{DynamicResource BorderBrush}" Margin="9,0"/>
+                </StackPanel>
+                <StackPanel x:Name="MicroGpuGroup" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="GPU " FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="MicroGpuText" Text="--°C  0%" FontSize="12" FontWeight="Bold" FontFamily="Consolas" VerticalAlignment="Center"/>
+                    <Rectangle Width="1" Height="14" Fill="{DynamicResource BorderBrush}" Margin="9,0"/>
+                </StackPanel>
+                <StackPanel x:Name="MicroCpuGroup" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="CPU " FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="MicroCpuText" Text="--°C  0%" FontSize="12" FontWeight="Bold" FontFamily="Consolas" VerticalAlignment="Center"/>
+                    <Rectangle Width="1" Height="14" Fill="{DynamicResource BorderBrush}" Margin="9,0"/>
+                </StackPanel>
+                <StackPanel x:Name="MicroRamGroup" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="RAM " FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="MicroRamText" Text="0G" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Accent2Brush}" FontFamily="Consolas" VerticalAlignment="Center"/>
+                    <Rectangle Width="1" Height="14" Fill="{DynamicResource BorderBrush}" Margin="9,0"/>
+                </StackPanel>
+                <StackPanel x:Name="MicroPingGroup" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="MicroPingText" Text="-- ms" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" FontFamily="Consolas" VerticalAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- LAYOUT 2 & 3: COMPACT STACK / PRO TELEMETRY HUD -->
+            <StackPanel x:Name="ProHudPanel" MinWidth="228">
+                <!-- Header Strip -->
+                <Grid Margin="0,0,0,6">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="7" Height="7" CornerRadius="4" Background="{DynamicResource SuccessBrush}" Margin="0,0,6,0"/>
+                        <TextBlock x:Name="HudGameTitle" Text="GAMING MODE" FontSize="10" FontWeight="ExtraBold" Foreground="{DynamicResource AccentBrush}" MaxWidth="145" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <TextBlock x:Name="HudSessionTimerText" Text="00:00" FontSize="10" FontWeight="Bold" FontFamily="Consolas" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                </Grid>
+
+                <!-- FPS + 1% Low + Frametime -->
+                <Grid x:Name="ProFpsRow" Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                        <TextBlock x:Name="ProFpsValue" Text="--" FontSize="26" FontWeight="ExtraBold" FontFamily="Consolas" Foreground="{DynamicResource SuccessBrush}" LineHeight="26"/>
+                        <TextBlock Text=" FPS" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="2,0,0,3"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBlock x:Name="ProLow1Text" Text="1% LOW: --" FontSize="9.5" FontFamily="Consolas" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                        <TextBlock x:Name="ProFtText" Text="FT: -- ms" FontSize="10" FontWeight="Bold" FontFamily="Consolas" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Frametime Sparkline (Pro HUD only) -->
+                <Border x:Name="ProGraphBorder" Background="#55000000" CornerRadius="6" Height="30" Padding="3" Margin="0,0,0,7">
+                    <Canvas x:Name="FtGraphCanvas" ClipToBounds="True">
+                        <Polyline x:Name="FtGraphLine" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.7" StrokeLineJoin="Round"/>
+                    </Canvas>
+                </Border>
+
+                <!-- GPU Row -->
+                <StackPanel x:Name="ProGpuBlock" Margin="0,0,0,5">
+                    <Grid>
+                        <TextBlock Text="GPU" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <TextBlock x:Name="ProGpuTempText" Text="--°C" FontSize="11.5" FontWeight="Bold" FontFamily="Consolas" Margin="0,0,8,0"/>
+                            <TextBlock x:Name="ProGpuLoadText" Text="0%" FontSize="11.5" FontWeight="Bold" FontFamily="Consolas" Margin="0,0,8,0"/>
+                            <TextBlock x:Name="ProGpuClockText" Text="0 MHz" FontSize="10.5" FontFamily="Consolas" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid x:Name="ProGpuExtraRow" Margin="0,2,0,0">
+                        <TextBlock x:Name="ProVramText" Text="VRAM 0 / 0 GB" FontSize="10" FontFamily="Consolas" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock x:Name="ProGpuPowerFanText" Text="0W • Fan 0%" FontSize="10" FontFamily="Consolas" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- CPU Row -->
+                <Grid x:Name="ProCpuRow" Margin="0,0,0,5">
+                    <TextBlock Text="CPU" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Accent2Brush}"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <TextBlock x:Name="ProCpuTempText" Text="--°C" FontSize="11.5" FontWeight="Bold" FontFamily="Consolas" Margin="0,0,8,0"/>
+                        <TextBlock x:Name="ProCpuLoadText" Text="0%" FontSize="11.5" FontWeight="Bold" FontFamily="Consolas" Margin="0,0,8,0"/>
+                        <TextBlock x:Name="ProCpuClockText" Text="" FontSize="10.5" FontFamily="Consolas" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- RAM Row -->
+                <Grid x:Name="ProRamRow" Margin="0,0,0,5">
+                    <TextBlock Text="RAM" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="ProRamText" Text="0 / 0 GB (0%)" FontSize="11" FontWeight="SemiBold" FontFamily="Consolas" HorizontalAlignment="Right"/>
+                </Grid>
+
+                <!-- Network / Ping Row -->
+                <Grid x:Name="ProNetRow">
+                    <TextBlock Text="NET" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <TextBlock x:Name="ProNetSpeedText" Text="↓0 KB/s" FontSize="10.5" FontFamily="Consolas" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,8,0"/>
+                        <TextBlock x:Name="ProPingText" Text="-- ms" FontSize="11" FontWeight="Bold" FontFamily="Consolas" Foreground="{DynamicResource SuccessBrush}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Unlocked Drag Hint -->
+                <TextBlock x:Name="DragHintText" Text="Unlocked • Drag to reposition HUD" FontSize="9.5" Foreground="{DynamicResource WarningBrush}" HorizontalAlignment="Center" Margin="0,6,0,0" Visibility="Collapsed"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

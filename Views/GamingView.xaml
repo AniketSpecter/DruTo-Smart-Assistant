@@ -1,0 +1,211 @@
+<UserControl x:Class="AniketTools.Views.GamingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:AniketTools.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+        <StackPanel>
+            <!-- 1. Normal Mode / Gaming Mode Master Switcher Hero -->
+            <Border Style="{StaticResource HeroBentoCard}" Margin="0,0,0,10" Padding="14,12">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource FluentIconFont}" FontSize="15" Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="ModeStatusTitle" Text="Normal Mode Active" FontSize="15" FontWeight="Bold"/>
+                            </StackPanel>
+                            <TextBlock x:Name="ModeStatusSub" Text="Switch to Gaming Mode or press Ctrl+Shift+G anytime" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="7" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <TextBlock Text="Ctrl+Shift+G" FontSize="10" FontWeight="Bold" FontFamily="Consolas" Foreground="{DynamicResource AccentBrush}"/>
+                        </Border>
+                    </Grid>
+
+                    <!-- Segmented Normal / Gaming Mode Switcher -->
+                    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="11" Padding="4">
+                        <UniformGrid Columns="2">
+                            <Button x:Name="NormalModeBtn" Content="Normal Mode" Style="{StaticResource AccentButton}" Padding="10,7" Margin="0,0,3,0" Click="NormalMode_Click"/>
+                            <Button x:Name="GamingModeBtn" Content="Gaming Mode" Style="{StaticResource SoftButton}" Padding="10,7" Margin="3,0,0,0" Click="GamingMode_Click"/>
+                        </UniformGrid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Admin Sensor Elevation Banner (only shown if non-admin) -->
+            <Border x:Name="AdminBanner"
+                    Background="#28F59E0B"
+                    BorderBrush="{DynamicResource WarningBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="11,8"
+                    Margin="0,0,0,10"
+                    Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                        <TextBlock Text="GPU Telemetry Live • Full FPS &amp; Ryzen CPU °C Ready" FontSize="11.5" FontWeight="Bold"/>
+                        <TextBlock Text="Run as Administrator once to enable ETW live FPS &amp; CPU temp sensors." FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Run as Admin" Style="{StaticResource AccentButton}" Padding="10,6" FontSize="11" VerticalAlignment="Center" Click="RunAsAdmin_Click"/>
+                </Grid>
+            </Border>
+
+            <!-- 2. Live GPU & CPU / FPS Telemetry Bento Row -->
+            <Grid Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- GPU Telemetry Card -->
+                <Border Grid.Column="0" Style="{StaticResource BentoCard}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,6">
+                            <TextBlock x:Name="GpuNameText" Text="NVIDIA GPU" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" MaxWidth="185"/>
+                            <TextBlock x:Name="GpuTempText" Text="--°C" FontSize="14" FontWeight="ExtraBold" FontFamily="Consolas" HorizontalAlignment="Right"/>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <ctrl:RadialGauge x:Name="GpuLoadGauge" Width="76" Height="76" Title="GPU" CenterValueText="0%" RingBrush="{DynamicResource AccentBrush}" Margin="0,0,10,0"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="GpuClockText" Text="Clock: -- MHz" FontSize="11" FontFamily="Consolas"/>
+                                <TextBlock x:Name="GpuPowerText" Text="Power: -- W" FontSize="11" FontFamily="Consolas" Margin="0,3,0,0"/>
+                                <TextBlock x:Name="GpuFanText" Text="Fan: --%" FontSize="11" FontFamily="Consolas" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="VRAM" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="GpuVramText" Text="0.0 / 0 GB" FontSize="10.5" FontWeight="Bold" FontFamily="Consolas" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <ProgressBar x:Name="GpuVramBar" Height="5" Maximum="100" Value="0" Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource SurfaceBrush}" BorderThickness="0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- FPS, CPU & Session Telemetry Card -->
+                <Border Grid.Column="2" Style="{StaticResource BentoCard}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,6">
+                            <TextBlock Text="FPS &amp; CPU TELEMETRY" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Accent2Brush}"/>
+                            <TextBlock x:Name="SessionClockText" Text="00:00" FontSize="11" FontWeight="Bold" FontFamily="Consolas" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="LiveFpsText" Text="--" FontSize="26" FontWeight="ExtraBold" FontFamily="Consolas" Foreground="{DynamicResource SuccessBrush}" LineHeight="26"/>
+                                    <TextBlock Text=" FPS" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="2,0,0,3"/>
+                                </StackPanel>
+                                <TextBlock x:Name="LiveFpsMetaText" Text="1% Low: -- • FT: -- ms" FontSize="10" FontFamily="Consolas" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock x:Name="CpuTempText" Text="--°C" FontSize="15" FontWeight="ExtraBold" FontFamily="Consolas" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="CpuLoadClockText" Text="CPU 0%" FontSize="10" FontFamily="Consolas" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="8,6">
+                            <UniformGrid Columns="3">
+                                <StackPanel>
+                                    <TextBlock Text="PEAK FPS" FontSize="8.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock x:Name="PeakFpsText" Text="--" FontSize="11.5" FontWeight="Bold" FontFamily="Consolas"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="PEAK GPU" FontSize="8.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock x:Name="PeakGpuTempText" Text="--°C" FontSize="11.5" FontWeight="Bold" FontFamily="Consolas"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="PING" FontSize="8.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock x:Name="GamingPingText" Text="-- ms" FontSize="11.5" FontWeight="Bold" FontFamily="Consolas" Foreground="{DynamicResource SuccessBrush}"/>
+                                </StackPanel>
+                            </UniformGrid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 3. Floating In-Game HUD & Crosshair Controls -->
+            <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="IN-GAME OVERLAY HUD &amp; CROSSHAIR" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,6"/>
+                    <CheckBox x:Name="ShowHudCheck" Content="Show Floating Click-Through Gaming HUD in Gaming Mode" Click="AnyCheck_Changed"/>
+                    <CheckBox x:Name="LockHudCheck" Content="Lock HUD (Click-Through — uncheck to drag HUD anywhere)" Click="AnyCheck_Changed"/>
+
+                    <Grid Margin="0,6,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="HudLayoutCombo" SelectionChanged="AnyCombo_Changed">
+                            <ComboBoxItem Content="Layout: Pro Telemetry HUD" Tag="ProHud"/>
+                            <ComboBoxItem Content="Layout: Compact Corner Stack" Tag="CompactStack"/>
+                            <ComboBoxItem Content="Layout: Micro Horizontal Bar" Tag="MicroBar"/>
+                        </ComboBox>
+                        <ComboBox x:Name="HudCornerCombo" Grid.Column="2" SelectionChanged="AnyCombo_Changed">
+                            <ComboBoxItem Content="Corner: Top-Left" Tag="TopLeft"/>
+                            <ComboBoxItem Content="Corner: Top-Right" Tag="TopRight"/>
+                            <ComboBoxItem Content="Corner: Bottom-Left" Tag="BottomLeft"/>
+                            <ComboBoxItem Content="Corner: Bottom-Right" Tag="BottomRight"/>
+                            <ComboBoxItem Content="Corner: Free Drag" Tag="FreeDrag"/>
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid Margin="0,0,0,2">
+                        <TextBlock Text="HUD Opacity" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock x:Name="HudOpacityLabel" Text="86%" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <Slider x:Name="HudOpacitySlider" Minimum="0.45" Maximum="1.0" Value="0.86" Margin="0,0,0,8" ValueChanged="HudSlider_Changed"/>
+
+                    <TextBlock Text="HUD METRICS" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,4"/>
+                    <UniformGrid Columns="2">
+                        <CheckBox x:Name="HudFpsCheck" Content="FPS &amp; 1% Low" Margin="0,2,6,2" Click="AnyCheck_Changed"/>
+                        <CheckBox x:Name="HudGraphCheck" Content="Frametime Graph" Margin="6,2,0,2" Click="AnyCheck_Changed"/>
+                        <CheckBox x:Name="HudGpuCheck" Content="GPU Temp &amp; Load" Margin="0,2,6,2" Click="AnyCheck_Changed"/>
+                        <CheckBox x:Name="HudVramCheck" Content="VRAM Usage" Margin="6,2,0,2" Click="AnyCheck_Changed"/>
+                        <CheckBox x:Name="HudPowerFanCheck" Content="GPU Watts &amp; Fan" Margin="0,2,6,2" Click="AnyCheck_Changed"/>
+                        <CheckBox x:Name="HudCpuCheck" Content="CPU Temp &amp; Load" Margin="6,2,0,2" Click="AnyCheck_Changed"/>
+                        <CheckBox x:Name="HudRamCheck" Content="RAM Usage" Margin="0,2,6,2" Click="AnyCheck_Changed"/>
+                        <CheckBox x:Name="HudNetCheck" Content="Ping &amp; Net Speed" Margin="6,2,0,2" Click="AnyCheck_Changed"/>
+                    </UniformGrid>
+
+                    <Border Height="1" Background="{DynamicResource BorderBrush}" Opacity="0.4" Margin="0,8,0,8"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="150"/>
+                        </Grid.ColumnDefinitions>
+                        <CheckBox x:Name="CrosshairCheck" Content="Center-Screen FPS Crosshair Overlay" VerticalAlignment="Center" Click="AnyCheck_Changed"/>
+                        <ComboBox x:Name="CrosshairStyleCombo" Grid.Column="1" SelectionChanged="AnyCombo_Changed">
+                            <ComboBoxItem Content="Style: Cross" Tag="Cross"/>
+                            <ComboBoxItem Content="Style: Precision Dot" Tag="Dot"/>
+                            <ComboBoxItem Content="Style: Circle + Dot" Tag="CircleDot"/>
+                        </ComboBox>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 4. Smart Auto-Detect & Game Boosters -->
+            <Border Style="{StaticResource BentoCard}">
+                <StackPanel>
+                    <TextBlock Text="AUTO-DETECT &amp; GAME BOOSTERS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,6"/>
+                    <CheckBox x:Name="AutoDetectCheck" Content="Auto-activate Gaming Mode when a game launches" Click="AnyCheck_Changed"/>
+                    <CheckBox x:Name="BoostPowerCheck" Content="Switch Windows Power Plan to High Performance while gaming" Click="AnyCheck_Changed"/>
+                    <CheckBox x:Name="AutoHidePillCheck" Content="Auto-hide bottom Taskbar Pill while Gaming Mode is active" Click="AnyCheck_Changed"/>
+                    <CheckBox x:Name="AutoMuteMusicCheck" Content="Auto-mute built-in Ambient Music during games" Click="AnyCheck_Changed"/>
+                    <CheckBox x:Name="SilenceNotifsCheck" Content="Silence Weather &amp; Tray Notifications (Do Not Disturb)" Click="AnyCheck_Changed"/>
+                    <CheckBox x:Name="AutoTrimRamCheck" Content="Auto-trim idle background RAM when Gaming Mode starts" Click="AnyCheck_Changed"/>
+                    <CheckBox x:Name="ThermalAlertCheck" Content="Thermal Alert if GPU ≥ 83°C or CPU ≥ 88°C" Click="AnyCheck_Changed"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

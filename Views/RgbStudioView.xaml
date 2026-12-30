@@ -1,0 +1,105 @@
+<UserControl x:Class="AniketTools.Views.RgbStudioView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+        <StackPanel>
+            <!-- 1. OpenRGB Bridge Status & Quick Controls Hero -->
+            <Border Style="{StaticResource HeroBentoCard}" Margin="0,0,0,10" Padding="14,11">
+                <StackPanel>
+                    <Grid Margin="0,0,0,9">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="{DynamicResource WarningBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="StatusTitleText" Text="Checking OpenRGB Server..." FontSize="13.5" FontWeight="Bold"/>
+                            </StackPanel>
+                            <TextBlock x:Name="StatusSubText" Text="Connect OpenRGB (127.0.0.1:6742) or enable Mock Mode to preview your rig." FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button x:Name="AllOffBtn" Content="All Off" Style="{StaticResource SoftButton}" Padding="11,5" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Top" Click="AllOff_Click"/>
+                    </Grid>
+
+                    <WrapPanel>
+                        <Button Content="Re-Scan Hardware" Style="{StaticResource AccentButton}" Padding="10,5" Margin="0,0,6,4" FontSize="11" Click="Reconnect_Click"/>
+                        <Button Content="Restart RGB Engine" Style="{StaticResource SoftButton}" Padding="10,5" Margin="0,0,6,4" FontSize="11" Click="LaunchOpenRgb_Click"/>
+                        <Button x:Name="MockModeBtn" Content="Preview Mode: Off" Style="{StaticResource SoftButton}" Padding="10,5" Margin="0,0,0,4" FontSize="11" Click="ToggleMock_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Status Toast Feedback Banner -->
+            <Border x:Name="FeedbackBanner"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource AccentBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="10,6"
+                    Margin="0,0,0,10"
+                    Visibility="Collapsed">
+                <TextBlock x:Name="FeedbackText" Text="" FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            </Border>
+
+            <!-- 2. One-Click Desk Presets & Master Sync -->
+            <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="ONE-CLICK RGB PRESETS &amp; MASTER SYNC" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,7"/>
+                    <WrapPanel x:Name="PresetsPanel" Margin="0,0,0,9"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="90"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <WrapPanel x:Name="MasterSwatchesPanel" VerticalAlignment="Center"/>
+                        <TextBox x:Name="MasterHexBox" Grid.Column="1" Style="{StaticResource ModernTextBox}" Text="#00F0FF" FontFamily="Consolas" Margin="6,0"/>
+                        <Button Grid.Column="2" Content="Sync All" Style="{StaticResource AccentButton}" Padding="11,6" FontSize="11" Click="SyncAllHex_Click"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 3. Dynamic Detected RGB Devices (Each with Live Glowing Hardware Avatar!) -->
+            <Grid Margin="2,0,2,6">
+                <TextBlock x:Name="DevicesHeaderText" Text="DETECTED RGB HARDWARE (0)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                <TextBlock Text="Auto-discovered via OpenRGB SDK" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+            </Grid>
+            <StackPanel x:Name="DevicesStack" Margin="0,0,0,10"/>
+
+            <!-- 4. Smart Auto-Sync & n8n Local REST API Bridge -->
+            <Border Style="{StaticResource BentoCard}">
+                <StackPanel>
+                    <TextBlock Text="AUTOMATION, THEME SYNC &amp; N8N AI BRIDGE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,6"/>
+                    <CheckBox x:Name="SyncThemeCheck" Content="Auto-Sync RGB when switching AniketTools Themes" Click="AnySyncCheck_Changed"/>
+                    <CheckBox x:Name="SyncGamingCheck" Content="Auto-Sync RGB when switching Normal / Gaming Mode" Click="AnySyncCheck_Changed"/>
+                    <CheckBox x:Name="ThermalRedCheck" Content="Pulse Alert Red if RTX 3060 / Ryzen CPU overheats (1.5s safe)" Click="AnySyncCheck_Changed"/>
+
+                    <Grid Margin="0,6,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="190"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock Text="USB Reactive Mode (Keyboard &amp; Mouse Only)" FontSize="11.5" FontWeight="SemiBold"/>
+                            <TextBlock Text="Direct-mode peripherals only • ASRock Motherboard stays protected" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        </StackPanel>
+                        <ComboBox x:Name="ReactiveModeCombo" Grid.Column="1" SelectionChanged="ReactiveMode_Changed">
+                            <ComboBoxItem Content="Reactive: Off" Tag="Off"/>
+                            <ComboBoxItem Content="Screen Ambilight" Tag="ScreenAmbilight"/>
+                            <ComboBoxItem Content="Audio Music Pulse" Tag="AudioPulse"/>
+                        </ComboBox>
+                    </Grid>
+
+                    <CheckBox x:Name="EnableApiCheck" Content="Enable Local n8n REST API Server (http://127.0.0.1:8765)" Click="AnySyncCheck_Changed"/>
+
+                    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="9" Padding="10,7" Margin="0,6,0,0">
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock x:Name="ApiStatusText" Text="REST API: http://127.0.0.1:8765" FontSize="11" FontWeight="SemiBold" FontFamily="Consolas"/>
+                                <TextBlock x:Name="ApiKeyDisplayText" Text="X-API-Key: aniket-rgb-local-key" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" FontFamily="Consolas"/>
+                            </StackPanel>
+                            <Button Content="Copy Key" Style="{StaticResource SoftButton}" Padding="9,4" FontSize="10.5" HorizontalAlignment="Right" VerticalAlignment="Center" Click="CopyApiKey_Click"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
