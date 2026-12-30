@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation & Customization Guide
+    url: https://github.com/AniketSpecter/DruTo-Smart-Assistant/blob/main/docs/CUSTOMIZATION_GUIDE.md
+    about: Check every setting, theme, hotkey, and customization option before opening an issue.
+  - name: RGB & n8n AI Agent Setup Guide
+    url: https://github.com/AniketSpecter/DruTo-Smart-Assistant/blob/main/docs/RGB_AND_N8N_GUIDE.md
+    about: Setup instructions for OpenRGB devices, troubleshooting conflicts, and n8n REST API docs.

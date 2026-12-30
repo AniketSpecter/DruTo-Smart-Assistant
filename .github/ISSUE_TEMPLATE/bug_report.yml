@@ -1,0 +1,55 @@
+name: Bug Report
+description: Report a crash, UI glitch, or unexpected behavior in DruTo Smart Assistant
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping improve **DruTo Smart Assistant**! Please fill in the details below so we can reproduce and fix the issue quickly.
+  - type: input
+    id: version
+    attributes:
+      label: DruTo Smart Assistant Version
+      placeholder: e.g. v3.0.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows 11 Build & Hardware
+      placeholder: e.g. Windows 11 24H2 (26100) | RTX 3060 | Ryzen 7 5700X
+    validations:
+      required: true
+  - type: dropdown
+    id: module
+    attributes:
+      label: Affected Module
+      options:
+        - Floating Taskbar Pill / System Tray
+        - Home Dashboard / DDC/CI Brightness
+        - Weather & AQI Pro
+        - Network, Data Usage & PC Telemetry
+        - Gaming Mode / In-Game HUD / FPS
+        - RGB Studio / OpenRGB / n8n REST API
+        - Audio Mixer / Ambient Music
+        - File Drop Shelf / Clipboard / Power / Toolbox
+        - Installer / Windows Boot Startup
+        - Themes / Settings UI
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open DruTo Smart Assistant...
+        2. Click on...
+        3. Observe error...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Crash Log (if any)
+      description: Check `%AppData%\DruToSmartAssistant\crash.log` and paste relevant lines here.
+      render: text

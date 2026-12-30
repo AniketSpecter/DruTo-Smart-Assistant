@@ -1,72 +1,133 @@
 <div align="center">
-  <img src="Assets/Brand/druto_logo.png" alt="DruTo Smart Assistant Logo" width="128" height="128" />
+  <img src="Assets/Brand/druto_logo.png" alt="DruTo Smart Assistant Logo" width="144" height="144" />
   <h1>DruTo Smart Assistant</h1>
-  <p><strong>A fast, modern, all-in-one Windows 11 Fluent Glass Taskbar Weather, Internet Telemetry, Gaming Mode HUD, External Monitor Brightness &amp; Dynamic RGB Control Suite — crafted by Aniket.</strong></p>
+  <p><strong>A fast, open-source, all-in-one Windows 11 Fluent Glass Taskbar Weather, Internet Telemetry, Gaming Mode HUD, External Monitor Brightness &amp; Dynamic RGB Control Suite — crafted by Aniket.</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-3.0.0-00F0FF?style=for-the-badge" alt="Version 3.0.0" />
-    <img src="https://img.shields.io/badge/Windows%2011-x64-0078D4?style=for-the-badge&logo=windows11" alt="Windows 11" />
-    <img src="https://img.shields.io/badge/.NET%208-WPF%20Native-512BD4?style=for-the-badge&logo=dotnet" alt=".NET 8 WPF" />
-    <img src="https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge" alt="MIT License" />
+    <a href="https://github.com/AniketSpecter/DruTo-Smart-Assistant/releases/latest"><img src="https://img.shields.io/badge/Version-3.0.0-00F0FF?style=for-the-badge" alt="Version 3.0.0" /></a>
+    <a href="https://github.com/AniketSpecter/DruTo-Smart-Assistant/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AniketSpecter/DruTo-Smart-Assistant/ci.yml?branch=main&style=for-the-badge&label=CI%20Build" alt="CI Build" /></a>
+    <img src="https://img.shields.io/badge/Windows%2011-x64-0078D4?style=for-the-badge&logo=windows11" alt="Windows 11 x64" />
+    <img src="https://img.shields.io/badge/.NET%208-WPF%20Native-512BD4?style=for-the-badge&logo=dotnet" alt=".NET 8 WPF Native" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge" alt="MIT License" /></a>
+    <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-Welcome-FF6BB5?style=for-the-badge" alt="PRs Welcome" /></a>
+  </p>
+
+  <p>
+    <a href="#why-druto-benefits">Benefits</a> •
+    <a href="#how-it-works">How It Works</a> •
+    <a href="#complete-feature-suite">Features</a> •
+    <a href="#10-themes--full-customization">Themes &amp; Inputs</a> •
+    <a href="#installation-guide">Install</a> •
+    <a href="#documentation-index">Docs</a> •
+    <a href="#contributing">Contribute</a>
   </p>
 </div>
 
 ---
 
-## Why DruTo Smart Assistant?
+## Why DruTo? (Benefits)
 
-*"DruTo"* means **fast / swift**. DruTo Smart Assistant replaces bloated vendor suites and Windows 11's ad-filled weather widget with a single lightweight, privacy-first **Floating Taskbar Pill + System Tray + Fluent Bento Flyout Hub** — zero ads, zero telemetry, zero mandatory cloud accounts, and **100% customizable** (every module, theme, sound, and overlay can be turned on or off).
+*"DruTo"* means **fast / swift**. Most Windows 11 PCs end up running 6–8 disconnected background tools (Windows Widgets full of news ads, a separate net-speed monitor, MSI Afterburner + RTSS, Monitorian, Dropover/PowerToys, plus 3 vendor RGB suites like Polychrome, Armoury Crate & G HUB) that eat **600 MB – 1.5 GB of RAM** and fight over hardware.
+
+**DruTo Smart Assistant** unifies everything into **one native C# (.NET 8 WPF) app running at ~82 MB RAM** — zero ads, zero telemetry, zero mandatory cloud accounts, anti-cheat safe, and **100% customizable** (every module, sound, theme, avatar, and overlay can be toggled off).
+
+| Capability | Stock Windows 11 + Separate Vendor Apps | DruTo Smart Assistant v3.0 |
+| :--- | :--- | :--- |
+| **Memory Footprint** | 600 MB – 1.5 GB across 6+ background apps | **~82 MB RAM** (native .NET 8 WPF, lazy-loaded views, frozen brushes) |
+| **Taskbar Weather & AQI** | MSN news feed, ads, tracking, limited AQI | **Open-Meteo (free, no key)** + US AQI (`PM2.5/PM10/O₃/NO₂`) + instant boot cache |
+| **Live Net Speed & Data Tracker** | Not built into Windows 11 taskbar | **Live `↓`/`↑` speed**, Wi-Fi SSID/Signal & Ethernet link, **Wi-Fi vs. Ethernet daily/monthly data tracker** |
+| **In-Game FPS, GPU & CPU HUD** | Requires RTSS DLL injection (can trigger anti-cheats) or heavy overlays | **Anti-cheat-safe Windows ETW DXGI FPS/1% Low + native `nvml.dll` GPU + Ryzen/Intel CPU °C** |
+| **Multi-Vendor PC RGB Control** | 3–4 conflicting vendor suites (Polychrome, Armoury Crate, G HUB) | **1 unified RGB Studio** (invisible managed OpenRGB SDK + `1.5s` motherboard safety guard + **n8n AI Agent REST API**) |
+| **External Monitor Brightness** | Physical monitor buttons or separate app | **Native DDC/CI (`dxva2.dll`) slider on Home** + optional Night Auto-Dim schedule |
+| **Daily Productivity Utilities** | Scattered across multiple tools | **File Drop Shelf**, Clipboard/Snippets, Offline OCR, Magnifier Color Picker, Caffeine, Pomodoro, Converters, QR |
+| **Windows Boot Experience** | UAC prompts or missing admin sensors | **Silent UAC-Free Admin Boot (`--minimized`)** via Task Scheduler — or Standard Boot / Off |
+| **Privacy & Licensing** | Closed-source, telemetry, ads | **100% Open Source (MIT)** — local JSON storage, zero tracking, community contributions welcome |
+
+---
+
+## How It Works
+
+DruTo talks directly to official **Windows 11 Win32 / WinRT APIs** and hardware-safe drivers — with no Electron browser engine, no game DLL hooks, and no raw SMBus/I2C register hacks:
+
+```mermaid
+flowchart LR
+    Pill["Floating Taskbar Pill<br/>&amp; System Tray"] <--> Core["DruTo Core Engine<br/>(.NET 8 WPF • ~82 MB RAM)"]
+    Flyout["Fluent Left-Rail<br/>Bento Flyout Hub"] <--> Core
+    HUD["Click-Through Gaming HUD<br/>&amp; FPS Crosshair"] <--> Core
+
+    Core --> Net["Win32 Native APIs<br/>WLAN • DDC/CI • CoreAudio<br/>Clipboard • Hotkeys • Caffeine"]
+    Core --> WinRT["Windows 11 WinRT<br/>Offline OCR • SMTC Now Playing"]
+    Core --> Game["Gaming Sensors<br/>nvml.dll • LibreHardwareMonitor<br/>Windows ETW DXGI FPS"]
+    Core --> Weather["Open-Meteo API<br/>(Free Weather &amp; AQI + Cache)"]
+    Core <--> OpenRGB["Managed Headless OpenRGB<br/>(127.0.0.1:6742 + 1.5s Guard)"]
+    Agent["n8n AI Agent / Scripts"] <-->|"HTTP + X-API-Key<br/>127.0.0.1:8765"| Core
+```
+
+> Deep technical dive: Read **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** for the full Win32/WinRT/ETW breakdown, startup IPC sequence, and memory optimizations.
 
 ---
 
 ## Complete Feature Suite
 
 ### 1. Floating Taskbar Pill & System Tray
-- **Crisp anti-aliased rounded pill** docked on your Windows 11 taskbar (`Bottom-Left`, `Bottom-Right`, or `Free Drag + Lock`).
-- Shows live **Vector Weather + AQI**, **Wi-Fi/Ethernet badge**, **↓/↑ Net Speed**, optional **Today's Data Used**, **CPU/RAM %**, and **Caffeine / Music / File Shelf** indicators.
-- **Scroll Mouse Wheel** over the pill to adjust Windows Master Volume.
-- **Drag & Drop files** straight onto the pill to park them in the File Drop Shelf.
-- **Auto-Hides automatically** when watching fullscreen videos or playing fullscreen games.
-- **Live color-coded Temperature System Tray Icon**.
+- **Anti-aliased rounded glass pill** (zero square Acrylic corners) docked to `Bottom-Left`, `Bottom-Right`, or `Free Drag + Lock`.
+- Live **Vector Weather + Color-Coded AQI**, **Wi-Fi / Ethernet badge**, **`↓`/`↑` Net Speed**, optional **Today's Data Used**, **CPU/RAM %**, and **Caffeine / Music / File Shelf** status indicators.
+- **Mouse-wheel scroll** over the pill adjusts Windows Master Volume.
+- **Drag & drop files** directly onto the pill to stash them in your File Drop Shelf.
+- **Auto-hides** automatically during fullscreen videos and games + live color-coded **Temperature System Tray Icon**.
 
-### 2. Weather & Air Quality Pro (Open-Meteo — Free, No API Key)
+### 2. Weather & Air Quality Pro (Open-Meteo — Free, Zero API Key)
 - Multi-color custom vector weather artwork, **Auto GPS/IP** or **Manual City Search + Saved Favorites**.
-- Full **US AQI Radial Gauge** + `PM2.5`, `PM10`, `Ozone (O₃)`, and `NO₂` pollutant breakdown.
-- 24-hour forecast cards, 7-day temperature range bars, humidity, wind, UV, pressure, visibility, sunrise/sunset.
-- Configurable Windows **Rain, High Heat, and Unhealthy AQI alerts** + instant boot cache (`weather_cache.json`).
+- Full **US AQI Radial Gauge** + `PM2.5`, `PM10`, `Ozone (O₃)`, and `NO₂` breakdown.
+- 24-hour hourly forecast strip, 7-day temperature range bars, humidity, wind, UV, pressure, visibility, sunrise/sunset.
+- Configurable Windows **Rain, High Heat, and Unhealthy AQI alerts** + instant offline boot cache (`weather_cache.json`).
 
 ### 3. Network Intelligence, Internet Data Usage & PC Telemetry
-- **Active Connection Detection:** Native Windows WLAN API shows exact **Wi-Fi SSID + Signal % + Mbps** or **Ethernet Link Speed**, Local IP, and live **Ping (`1.1.1.1`)** health.
-- **Live Bandwidth & Persistent Data Tracker:** Real-time `↓`/`↑` speeds, peak speeds, dual-line gradient area graph, and persistent **Session / Today (split by Wi-Fi vs. Ethernet) / This Month** usage with a customizable **Monthly Data Cap** bar and **7-Day bar chart**.
-- **System Telemetry:** Circular radial gauges for **CPU %**, **RAM %**, and **Disk %**, all drive usage bars, **Top 5 Resource-Hungry Apps** (sortable by RAM/CPU with 1-click **End Task**), and **1-Click Trim Unused RAM**.
+- **Active Connection Intelligence:** Native Windows `wlanapi.dll` detects exact **Wi-Fi SSID + Signal % + Mbps** or **Ethernet Link Speed**, Local IP, and live **Ping (`1.1.1.1`)**.
+- **Persistent Internet Data Tracker:** Real-time `↓`/`↑` graph, peak speeds, **Session / Today (Wi-Fi vs. Ethernet split) / This Month** totals, **Monthly Data Cap** bar, and **7-Day usage chart**.
+- **PC Telemetry:** Circular radial gauges for **CPU %**, **RAM %**, and **Disk %**, drive space bars, **Top 5 Resource-Hungry Apps** (with 1-click End Task, paused when hidden), and **1-Click Trim Unused RAM**.
 
 ### 4. `[Normal Mode | Gaming Mode]` + Click-Through In-Game HUD
-- Switch anytime via the header pill, **🎮 Gaming** tab, Tray menu, **`Ctrl + Shift + G`**, or **Automatic Game Detection**.
-- **Hardware Telemetry:** Native zero-overhead **NVIDIA NVML (`nvml.dll`)** GPU Temp, Load %, VRAM Used/Total, Core Clock, Watts & Fan %; **LibreHardwareMonitor** CPU Package Temp & Clocks; and **anti-cheat-safe Windows ETW DXGI Live FPS, 1% Low FPS & Frametime (ms) Graph** (zero DLL injection).
-- **Click-Through Floating HUD (`Pro HUD`, `Compact Stack`, `Micro Bar`)** + optional **Center-Screen FPS Crosshair** (`Cross`, `Precision Dot`, `Circle + Dot`).
-- **6 Toggleable Game Boosters:** Auto High-Performance power plan, Auto-Hide Taskbar Pill, Auto-Mute Ambient Music, Silence Notifications (DND), Pre-Game RAM Trim, and Thermal Overheat Alerts.
+- Switch anytime via the flyout header pill, **🎮 Gaming** tab, Tray menu, **`Ctrl + Shift + G`**, or **Auto Game Detection**.
+- **Zero-Injection Hardware Telemetry:** Direct **NVIDIA NVML (`nvml.dll`)** GPU Temp, Load %, VRAM, Clocks, Watts & Fan %; **LibreHardwareMonitor** Ryzen/Intel CPU Package Temp & Clocks; and **anti-cheat-safe Windows ETW DXGI Live FPS, 1% Low FPS & Frametime (ms) Graph**.
+- **3 Click-Through HUD Layouts** (`Pro HUD`, `Compact Stack`, `Micro Bar`) + optional **Center-Screen Crosshair** (`Cross`, `Dot`, `Circle + Dot`).
+- **6 Toggleable Game Boosters:** High-Performance Power Plan, Auto-Hide Taskbar Pill, Auto-Mute Ambient Music, Silence Notifications (DND), Pre-Game RAM Trim, and GPU/CPU Thermal Overheat Alerts.
 
-### 5. Dynamic RGB Studio & Built-in n8n AI Agent REST API
-- **Invisible Auto-Managed OpenRGB Engine:** Automatically starts OpenRGB silently in the background (`127.0.0.1:6742`) and shuts it down on exit — no separate app window needed!
-- **Dynamic Glowing Hardware Avatars:** Automatically discovers every connected RGB device (Motherboard + ARGB Cooler, Mechanical Keyboard, Gaming Mouse, GPU, DRAM, LED Strips) and draws a matching hardware avatar glowing with its real live color.
-- **Hardware Safety Guards:** Built-in `1.5s` motherboard write cooldown (`HTTP 429`), `#RRGGBB` regex validation (`422`), and strict supported-mode validation (`400`).
-- **USB Direct-Mode Reactive RGB:** Optional **Screen Ambilight** and **Audio Music Pulse** strictly targeting USB `Direct`-mode peripherals (never spamming motherboard SMBus/ARGB headers).
-- **Built-in Local REST API (`http://127.0.0.1:8765`)** with `X-API-Key` auth + ready-to-import **[n8n/rgb_agent_workflow.json](n8n/rgb_agent_workflow.json)** for AI Agent voice/chat RGB control.
+### 5. Dynamic RGB Studio & Built-In n8n AI Agent REST API
+- **Invisible Managed OpenRGB Engine:** Auto-launches OpenRGB headless in the background (`127.0.0.1:6742`) and closes it cleanly on exit — no separate RGB window needed.
+- **Dynamic Glowing Hardware Avatars:** Auto-detects Motherboards, ARGB Coolers, Keyboards, Mice, GPUs, DRAM, and LED strips, dynamically showing each device's supported modes and zones.
+- **Hardware Safety Guards:** Built-in `1.5s` motherboard write cooldown (`HTTP 429`), `#RRGGBB` regex validation (`422`), strict supported-mode validation (`400`), and **USB Direct-only** Screen Ambilight & Audio Pulse reactive lighting.
+- **Local REST API (`http://127.0.0.1:8765`)** with `X-API-Key` auth + ready-to-import **[n8n/rgb_agent_workflow.json](n8n/rgb_agent_workflow.json)**.
 
-### 6. External Monitor Brightness (DDC/CI), Audio & Productivity Suite
-- **External Monitor Brightness (`dxva2.dll`):** Native hardware backlight brightness slider right on the Home Dashboard + optional 9:00 PM Night Auto-Dim.
-- **Audio, Now Playing & Built-in Ambient Music:** Windows SMTC Now Playing controls, 1-click Output Device Switcher, Per-App Volume Mixer, plus built-in offline synthesized **Ambient Soundtracks** (*Anime Lo-Fi Chill*, *Cyberpunk Synthwave*, *Car Racing Turbo*, *Focus Rain*, or custom `.mp3`/`.wav`) & toggleable UI SFX.
-- **File Drop Shelf ("Parking Lot"):** Drag-and-drop holding shelf + Pop-Out Floating Shelf + 1-click **Zip All to Desktop**.
-- **Enhanced Clipboard & Snippets (`Ctrl+Alt+V`):** Searchable history, 1-click Plain-Text formatter, and persistent pinned snippets.
-- **Caffeine, Pomodoro Focus & Smart Power Timer:** Keep-Awake presets, 25m/5m Focus timer, Windows Power Plan switcher, and scheduled Shutdown/Restart/Sleep/Lock.
-- **All-in-One Toolbox:** Offline **Windows 11 Screen Text OCR (`Ctrl+Alt+O`)**, **Live Magnifier Color Picker (`Ctrl+Alt+C`)**, **Auto-Saved Scratchpad**, **Offline Unit & Currency Converters**, **World Clocks**, **Image Compressor/Converter**, and **Offline QR Code Generator**.
-
-### 7. Total Customization (10 Themes + Avatars + Backup + Patch Notes)
-- **10 Built-in Themes:** `Windows Auto (Light/Dark Sync)`, `Cyberpunk`, `Anime Sakura`, `Car Racing`, `Sunset Synthwave`, `Emerald Matrix`, `Fluent Dark`, `Fluent Light`, `Midnight Glass`, and `AMOLED Pure` — plus custom Accent Swatches, Frosted Acrylic Blur, Opacity sliders, Companion Avatars, **Searchable Settings**, **Zen Mode**, **1-Click Full Backup/Restore**, and **Built-in Patch Notes & GitHub Update Checker**.
+### 6. External Monitor Brightness, Audio & All-in-One Productivity Suite
+- **External Monitor DDC/CI Brightness (`dxva2.dll`):** Native hardware backlight slider on the Home Dashboard + optional 9:00 PM Night Auto-Dim.
+- **Audio, Now Playing & Offline Ambient Synth Music:** Windows SMTC Now Playing controls, 1-click Output Switcher, Per-App Volume Mixer, plus 4 procedural stereo **Ambient Soundtracks** (*Anime Lo-Fi*, *Cyberpunk Synthwave*, *Car Racing Turbo*, *Focus Rain*, or custom `.mp3`/`.wav`) & toggleable UI SFX.
+- **File Drop Shelf ("Parking Lot"):** Drag-and-drop holding tray + Pop-Out Mini Shelf + 1-click **Zip All to Desktop**.
+- **Clipboard & Snippets (`Ctrl+Alt+V`):** Searchable clipboard history, plain-text copy, and persistent pinned snippets.
+- **Caffeine, Pomodoro Focus & Power Timer:** Keep-Awake presets, 25m/5m Focus timer, Power Plan switcher, and Shutdown/Restart/Sleep/Lock countdowns.
+- **All-in-One Toolbox:** Offline **Windows 11 Screen OCR (`Ctrl+Alt+O`)**, **Magnifier Color Picker (`Ctrl+Alt+C`)**, **Auto-Saved Scratchpad**, **Unit & Currency Converters**, **World Clocks**, **Image Compressor/Converter**, and **Offline QR Generator**.
 
 ---
 
-## Global Keyboard Shortcuts
+## 10 Themes & Full Customization
+
+Every visual element, module, sound, threshold, and overlay has a dedicated toggle or control inside the searchable **⚙ Settings** tab — plus **1-Click Zen Mode** (turn off all extras) and **1-Click Full Backup / Restore (`DruTo_Backup_*.json`)**.
+
+| Theme | Style | Default Accent |
+| :--- | :--- | :---: |
+| **Windows Auto** | Syncs dynamically with Windows 11 Light/Dark mode | Auto |
+| **Cyberpunk** *(Default)* | Deep neon night with cyan/magenta edge accents | `#00F0FF` |
+| **Anime Sakura** | Twilight violet & soft sakura pink companion HUD | `#FF6BB5` |
+| **Car Racing** | Apex carbon charcoal with crimson & RPM amber | `#FF2E3B` |
+| **Sunset Synthwave** | Outrun plum with coral & fuchsia gradients | `#FF7A59` |
+| **Emerald Matrix** | Zero-day dark emerald & mint terminal glow | `#10B981` |
+| **Fluent Dark / Light** | Authentic Windows 11 Mica/Acrylic dark & light palettes | `#60CDFF` / `#0078D4` |
+| **Midnight Glass** | Deep navy glass with ocean cyan highlights | `#38BDF8` |
+| **AMOLED Pure** | True pitch-black stealth contrast | `#A855F7` |
+
+> Every single UI input, slider, toggle, threshold, and `settings.json` property is documented in **[docs/CUSTOMIZATION_GUIDE.md](docs/CUSTOMIZATION_GUIDE.md)**.
+
+### Global Keyboard Shortcuts
 
 | Shortcut | Action |
 | :--- | :--- |
@@ -78,67 +139,68 @@
 
 ---
 
-## Installation Guide (For Users)
+## Installation Guide
 
 ### Option 1: Official Windows 11 Installer *(Recommended)*
-1. Go to the **[Releases Page](https://github.com/AniketSpecter/DruTo-Smart-Assistant/releases/latest)** and download **`DruToSmartAssistant_Setup_v3.0.0.exe`**.
+1. Download **`DruToSmartAssistant_Setup_v3.0.0.exe`** from the **[Releases Page](https://github.com/AniketSpecter/DruTo-Smart-Assistant/releases/latest)**.
 2. Run the installer (requires Windows 11 x64 and [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) if not already installed).
-3. Keep **"Run silently at Windows boot with Full Gaming/RGB Sensors (Zero UAC Prompt)"** checked so DruTo boots silently into your taskbar with full CPU Temp, Live FPS & RGB sensors automatically!
+3. Keep **"Run silently at Windows boot with Full Gaming/RGB Sensors (Zero UAC Prompt)"** checked to boot silently into your taskbar with full CPU Temp, Live FPS & RGB sensors automatically.
 
 ### Option 2: Portable ZIP (No Install)
 1. Download **`DruToSmartAssistant_Portable_v3.0.0.zip`** from Releases.
 2. Extract anywhere and run `DruToSmartAssistant.exe`.
-3. Enable Windows boot inside **Settings → Windows Boot & Backup**.
+3. Configure startup anytime inside **⚙ Settings → Windows Boot & Backup**.
 
-### Optional: Enabling Live Hardware RGB Control
-DruTo automatically manages OpenRGB silently in the background once OpenRGB is installed:
+### Option 3: Enable Live Hardware RGB & n8n AI Agent *(Optional)*
+Install the open-source OpenRGB driver engine once — DruTo will manage it invisibly in the background:
 ```powershell
 winget install --id OpenRGB.OpenRGB -e
 ```
-*(Tip: Close proprietary RGB apps like ASRock Polychrome Sync, and toggle off **Windows Settings → Personalization → Dynamic Lighting** if using a Logitech G-series mouse so OpenRGB has clean control.)*
+See **[docs/RGB_AND_N8N_GUIDE.md](docs/RGB_AND_N8N_GUIDE.md)** for full hardware troubleshooting (Logitech Dynamic Lighting, ASRock ARGB zone resizing), REST API examples, and importing [`n8n/rgb_agent_workflow.json`](n8n/rgb_agent_workflow.json).
 
----
-
-## Connecting an n8n AI Agent to RGB Studio
-1. Ensure **Enable Local n8n REST API Server** is toggled ON in the **💡 RGB Studio** tab (default: `http://127.0.0.1:8765`).
-2. Import [`n8n/rgb_agent_workflow.json`](n8n/rgb_agent_workflow.json) into your n8n instance.
-3. Update the `X-API-Key` header if you customized your key in settings.
-
-| Endpoint | Method | Auth | Purpose |
-| :--- | :--- | :--- | :--- |
-| `/health` | `GET` | Public | Connection status, mock mode & device count |
-| `/devices` | `GET` | `X-API-Key` | List all detected RGB devices, zones & supported modes |
-| `/color` | `POST` | `X-API-Key` | Set hex color (`#RRGGBB`) on all or specific device/zone |
-| `/mode` | `POST` | `X-API-Key` | Set validated hardware mode + optional hex & speed |
-| `/profiles` | `GET`/`POST` | `X-API-Key` | List or save custom RGB profiles |
-| `/profile/{name}` | `POST` | `X-API-Key` | Apply preset (`gaming`, `coding`, `focus`, `anime_sakura`, `car_racing`, `stealth`) |
-| `/off` | `POST` | `X-API-Key` | Turn all PC RGB LEDs off (`#000000`) |
-
----
-
-## Building From Source (Developers)
-
-### Prerequisites
-- Windows 11 (x64)
-- [.NET 8 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
-- Optional: [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install --id JRSoftware.InnoSetup -e --scope user`) to compile `Setup.exe`
+### Option 4: Build From Source (Developers)
+**Prerequisites:** Windows 11 (x64), [.NET 8 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/8.0), and optionally [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install --id JRSoftware.InnoSetup -e --scope user`) for `Setup.exe`.
 
 ```powershell
 # Clone the repository
 git clone https://github.com/AniketSpecter/DruTo-Smart-Assistant.git
 cd DruTo-Smart-Assistant
 
-# Run directly in Release mode
+# Build & run locally in Release mode
 dotnet run -c Release
 
 # Build ReadyToRun Release + Portable ZIP + Inno Setup Setup.exe
 powershell -ExecutionPolicy Bypass -File .\scripts\build_release.ps1 -Version 3.0.0
 ```
 
-See **[CHANGELOG.md](CHANGELOG.md)** for full release history and patch notes.
+---
+
+## Documentation Index
+
+| Document | What You'll Find |
+| :--- | :--- |
+| **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** | Full system architecture diagram, Win32/WinRT/NVML/ETW internals, why RAM stays ~82 MB, privacy guarantees, and directory map |
+| **[docs/CUSTOMIZATION_GUIDE.md](docs/CUSTOMIZATION_GUIDE.md)** | Complete catalog of every UI toggle, slider, dropdown, theme, hotkey, boot option, Zen Mode, backup format, and `settings.json` key |
+| **[docs/RGB_AND_N8N_GUIDE.md](docs/RGB_AND_N8N_GUIDE.md)** | Hardware compatibility, Windows 11 RGB conflict fixes, motherboard safety guards, Local REST API reference, and n8n AI Agent setup |
+| **[CHANGELOG.md](CHANGELOG.md)** | Full release history and v3.0.0 patch notes (also viewable in-app under **What's New**) |
+| **[CONTRIBUTING.md](CONTRIBUTING.md)** | Developer setup, coding standards, hardware safety rules, and Pull Request workflow |
+| **[SECURITY.md](SECURITY.md)** | Security policy, local API security model, and responsible vulnerability reporting |
+| **[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)** | Community standards for open-source contributors |
+
+---
+
+## Contributing
+
+**DruTo Smart Assistant is open source under the [MIT License](LICENSE) — contributions of all sizes are welcome!**
+
+Whether you want to add a new Fluent theme, support a new sensor/utility, localize the UI, improve documentation, or report a bug:
+1. Read **[CONTRIBUTING.md](CONTRIBUTING.md)** (especially our non-negotiable **Hardware & Anti-Cheat Safety Rules**).
+2. Fork the repo and create a feature branch (`git checkout -b feat/my-feature`).
+3. Ensure a warning-free Release build (`dotnet build DruToSmartAssistant.csproj -c Release /p:TreatWarningsAsErrors=true`) — the same check enforced automatically by **[GitHub Actions CI](.github/workflows/ci.yml)**.
+4. Open a Pull Request using our PR template or file an issue with our structured bug/feature forms!
 
 ---
 
 <div align="center">
-  Made with care by <strong>Aniket</strong> • Licensed under the <a href="LICENSE">MIT License</a>
+  Crafted with care by <strong>Aniket</strong> • Open Source under the <a href="LICENSE">MIT License</a>
 </div>

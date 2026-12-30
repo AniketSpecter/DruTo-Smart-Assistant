@@ -1,0 +1,41 @@
+name: Build & Verify DruTo Smart Assistant
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore DruToSmartAssistant.csproj
+
+      - name: Build Release (Zero Warnings Enforced)
+        run: dotnet build DruToSmartAssistant.csproj -c Release --no-restore /p:TreatWarningsAsErrors=true
+
+      - name: Validate n8n AI Agent Workflow JSON
+        shell: pwsh
+        run: |
+          $null = Get-Content ".\n8n\rgb_agent_workflow.json" -Raw | ConvertFrom-Json
+          Write-Host "n8n/rgb_agent_workflow.json parsed cleanly!"
+
+      - name: Publish win-x64 ReadyToRun Artifact
+        run: dotnet publish DruToSmartAssistant.csproj -c Release -r win-x64 --self-contained false -p:PublishReadyToRun=true -o ./publish/win-x64
+
+      - name: Upload CI Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DruToSmartAssistant-win-x64-CI
+          path: ./publish/win-x64
+          retention-days: 7
