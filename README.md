@@ -1,10 +1,10 @@
 <div align="center">
   <img src="Assets/Brand/druto_logo.png" alt="DruTo Smart Assistant Logo" width="144" height="144" />
   <h1>DruTo Smart Assistant</h1>
-  <p><strong>A fast, open-source, all-in-one Windows 11 Fluent Glass Taskbar Weather, Internet Telemetry, Gaming Mode HUD, External Monitor Brightness &amp; Dynamic RGB Control Suite — crafted by Aniket.</strong></p>
+  <p><strong>A fast, open-source, all-in-one Windows 11 Fluent Glass Taskbar Weather, Internet Telemetry, Gaming Mode HUD, Universal Display Studio, Laptop Control &amp; Dynamic RGB Suite — crafted by Aniket.</strong></p>
 
   <p>
-    <a href="https://github.com/AniketSpecter/DruTo-Smart-Assistant/releases/latest"><img src="https://img.shields.io/badge/Version-3.0.0-00F0FF?style=for-the-badge" alt="Version 3.0.0" /></a>
+    <a href="https://github.com/AniketSpecter/DruTo-Smart-Assistant/releases/latest"><img src="https://img.shields.io/badge/Version-3.1.0-00F0FF?style=for-the-badge" alt="Version 3.1.0" /></a>
     <a href="https://github.com/AniketSpecter/DruTo-Smart-Assistant/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AniketSpecter/DruTo-Smart-Assistant/ci.yml?branch=main&style=for-the-badge&label=CI%20Build" alt="CI Build" /></a>
     <img src="https://img.shields.io/badge/Windows%2011-x64-0078D4?style=for-the-badge&logo=windows11" alt="Windows 11 x64" />
     <img src="https://img.shields.io/badge/.NET%208-WPF%20Native-512BD4?style=for-the-badge&logo=dotnet" alt=".NET 8 WPF Native" />
@@ -99,8 +99,13 @@ flowchart LR
 - **Hardware Safety Guards:** Built-in `1.5s` motherboard write cooldown (`HTTP 429`), `#RRGGBB` regex validation (`422`), strict supported-mode validation (`400`), and **USB Direct-only** Screen Ambilight & Audio Pulse reactive lighting.
 - **Local REST API (`http://127.0.0.1:8765`)** with `X-API-Key` auth + ready-to-import **[n8n/rgb_agent_workflow.json](n8n/rgb_agent_workflow.json)**.
 
-### 6. External Monitor Brightness, Audio & All-in-One Productivity Suite
-- **External Monitor DDC/CI Brightness (`dxva2.dll`):** Native hardware backlight slider on the Home Dashboard + optional 9:00 PM Night Auto-Dim.
+### 6. Universal Display Studio (LG, Sony, Creo, ASUS, Dell, Samsung & Laptop Panels)
+- **Auto-Detects Any Monitor via EDID:** Displays real brand badges & glowing custom **Monitor Avatars** for **LG UltraGear/Gaming**, **Sony INZONE/Bravia**, **Creo/Kreo**, **ASUS ROG/TUF**, **Dell/Alienware**, **Samsung Odyssey**, **BenQ**, **MSI**, **Gigabyte**, and **Laptop Internal Panels (WMI)**.
+- **Full Hardware DDC/CI Control:** Brightness, Contrast, Sharpness, Color Temp Presets, RGB Gains, 1-Click **Input Source Switcher (`DP/HDMI/USB-C`)**, Built-in Monitor Speaker Volume, DPMS Standby, plus brand gaming extensions (**LG `0xF4` Game Mode, `0xF5` Overdrive, `0xF6` Black Stabilizer, `0xF7` FreeSync**; **Sony/ASUS/Dell/BenQ** presets).
+- **Universal Software Eye-Care + Live Hz Switcher:** Per-monitor Kelvin Warmth (`2700K–6500K`), Ultra-Dim (`25%–100%`), Gamma calibration, Smart Night Schedule, Live **Refresh Rate (Hz)** switching, Linked Brightness Sync with offsets, 5 built-in + unlimited **Custom Display Profiles** synced with Gaming Mode, **VCP Hardware Bus Scanner (`0x10–0xFE`)**, and **Custom VCP Control Builder**.
+
+### 7. Universal Laptop Control Center (Lenovo, HP, ASUS, Dell, Acer, MSI) & Productivity Suite
+- **Battery Health & Smart Auto-Pilot:** Exact WMI Design vs. Full Capacity (mWh), Health/Wear %, live Watts/Voltage/Cycles, 80% Charge Guard Alert, 1-Click **Windows Battery Report**, **Windows 11 Power Slider** (*Efficiency / Balanced / Best Performance*), Quiet CPU Thermal Cap, **Lid-Close External Monitor Dock Mode**, **AC ↔ Battery Auto-Pilot** (Auto 60Hz + Eco + Dim on battery → Max Hz on AC), and safe **Lenovo GameZone WMI** thermal/WinKey/Touchpad/Overdrive controls (inspired by *Lenovo Legion Toolkit*, *G-Helper*, and *OmenMon*).
 - **Audio, Now Playing & Offline Ambient Synth Music:** Windows SMTC Now Playing controls, 1-click Output Switcher, Per-App Volume Mixer, plus 4 procedural stereo **Ambient Soundtracks** (*Anime Lo-Fi*, *Cyberpunk Synthwave*, *Car Racing Turbo*, *Focus Rain*, or custom `.mp3`/`.wav`) & toggleable UI SFX.
 - **File Drop Shelf ("Parking Lot"):** Drag-and-drop holding tray + Pop-Out Mini Shelf + 1-click **Zip All to Desktop**.
 - **Clipboard & Snippets (`Ctrl+Alt+V`):** Searchable clipboard history, plain-text copy, and persistent pinned snippets.
@@ -136,6 +141,7 @@ Every visual element, module, sound, threshold, and overlay has a dedicated togg
 | `Ctrl + Alt + O` | Instant **Screen Text Extractor (Offline Windows OCR)** |
 | `Ctrl + Alt + C` | Instant **Screen Color Picker (Magnifier Loupe)** |
 | `Ctrl + Win + T` | **Pin / Unpin Active Window Always-On-Top** |
+| `Ctrl + Alt + ↑ / ↓` | **Step Brightness ±10% Across All Connected Monitors** |
 
 ---
 

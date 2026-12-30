@@ -207,7 +207,7 @@
 
                         <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="9" Padding="10,7" Margin="0,5,0,8">
                             <TextBlock FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" FontFamily="Consolas" TextWrapping="Wrap"
-                                       Text="Ctrl+Shift+G : Normal/Gaming   •   Ctrl+Alt+V : Clipboard&#x0a;Ctrl+Alt+O   : Screen OCR      •   Ctrl+Alt+C : Color Picker&#x0a;Ctrl+Win+T   : Pin Active Window Always-On-Top"/>
+                                       Text="Ctrl+Shift+G : Normal/Gaming   •   Ctrl+Alt+V : Clipboard&#x0a;Ctrl+Alt+O   : Screen OCR      •   Ctrl+Alt+C : Color Picker&#x0a;Ctrl+Win+T   : Pin On Top      •   Ctrl+Alt+↑/↓ : Display Brightness"/>
                         </Border>
 
                         <TextBlock Text="TOGGLE INDIVIDUAL MODULES" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,4"/>
@@ -216,6 +216,7 @@
                         <CheckBox x:Name="ModMonitor" Content="Network, Data Usage &amp; System Monitor" Click="AnyCheck_Changed"/>
                         <CheckBox x:Name="ModGaming" Content="Gaming Mode, FPS/GPU/CPU HUD &amp; Crosshair" Click="AnyCheck_Changed"/>
                         <CheckBox x:Name="ModRgb" Content="RGB Studio (Integrated OpenRGB Engine &amp; n8n API)" Click="AnyCheck_Changed"/>
+                        <CheckBox x:Name="ModDisplay" Content="Display Studio (LG/Sony/Creo Multi-Monitor DDC/CI &amp; Eye-Care)" Click="AnyCheck_Changed"/>
                         <CheckBox x:Name="ModAudio" Content="Audio Mixer &amp; Now Playing" Click="AnyCheck_Changed"/>
                         <CheckBox x:Name="ModShelf" Content="File Drop Shelf" Click="AnyCheck_Changed"/>
                         <CheckBox x:Name="ModClipboard" Content="Clipboard &amp; Snippets" Click="AnyCheck_Changed"/>
@@ -229,7 +230,7 @@
                     </StackPanel>
                 </Border>
 
-                <TextBlock Text="DruTo Smart Assistant v3.0.0 • Created by Aniket • MIT Open Source"
+                <TextBlock Text="DruTo Smart Assistant v3.1.0 • Created by Aniket • MIT Open Source"
                            FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,2,0,8"/>
             </StackPanel>
         </ScrollViewer>

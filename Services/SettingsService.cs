@@ -157,12 +157,13 @@ public class SettingsService
         Save();
         TryAdd("settings", SettingsPath);
         TryAdd("rgb_profiles", Path.Combine(DataDirectory, "rgb_profiles.json"));
+        TryAdd("display_config", Path.Combine(DataDirectory, "display_config.json"));
         TryAdd("network_usage", Path.Combine(DataDirectory, "network_usage.json"));
 
         var wrapper = new
         {
             app = "DruTo Smart Assistant",
-            version = "3.0.0",
+            version = "3.1.0",
             exported_at = DateTime.Now.ToString("O"),
             data = bundle
         };
@@ -189,6 +190,8 @@ public class SettingsService
             }
             if (data.TryGetProperty("rgb_profiles", out var pEl))
                 File.WriteAllText(Path.Combine(DataDirectory, "rgb_profiles.json"), pEl.GetRawText());
+            if (data.TryGetProperty("display_config", out var dEl))
+                File.WriteAllText(Path.Combine(DataDirectory, "display_config.json"), dEl.GetRawText());
             if (data.TryGetProperty("network_usage", out var nEl))
                 File.WriteAllText(Path.Combine(DataDirectory, "network_usage.json"), nEl.GetRawText());
 

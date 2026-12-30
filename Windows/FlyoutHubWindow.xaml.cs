@@ -22,6 +22,7 @@ public partial class FlyoutHubWindow : Window
     private readonly FileShelfService _shelf;
     private readonly PowerCaffeineService _power;
     private readonly PomodoroService _pomodoro;
+    private readonly LaptopControlService _laptop;
     private readonly AudioService _audio;
     private readonly MediaControlService _media;
     private readonly SoundAndMusicService _music;
@@ -40,6 +41,7 @@ public partial class FlyoutHubWindow : Window
     private MonitorView? _monitorView;
     private GamingView? _gamingView;
     private RgbStudioView? _rgbView;
+    private DisplayStudioView? _displayView;
     private AudioView? _audioView;
     private ShelfView? _shelfView;
     private ClipboardView? _clipboardView;
@@ -63,6 +65,7 @@ public partial class FlyoutHubWindow : Window
         FileShelfService shelf,
         PowerCaffeineService power,
         PomodoroService pomodoro,
+        LaptopControlService laptop,
         AudioService audio,
         MediaControlService media,
         SoundAndMusicService music,
@@ -85,6 +88,7 @@ public partial class FlyoutHubWindow : Window
         _shelf = shelf;
         _power = power;
         _pomodoro = pomodoro;
+        _laptop = laptop;
         _audio = audio;
         _media = media;
         _music = music;
@@ -172,6 +176,7 @@ public partial class FlyoutHubWindow : Window
         TabMonitor.Visibility = s.EnableMonitorModule ? Visibility.Visible : Visibility.Collapsed;
         TabGaming.Visibility = s.EnableGamingModule ? Visibility.Visible : Visibility.Collapsed;
         TabRgb.Visibility = s.EnableRgbModule ? Visibility.Visible : Visibility.Collapsed;
+        TabDisplay.Visibility = s.EnableDisplayModule ? Visibility.Visible : Visibility.Collapsed;
         TabAudio.Visibility = s.EnableAudioModule ? Visibility.Visible : Visibility.Collapsed;
         TabShelf.Visibility = s.EnableShelfModule ? Visibility.Visible : Visibility.Collapsed;
         TabClipboard.Visibility = s.EnableClipboardModule ? Visibility.Visible : Visibility.Collapsed;
@@ -222,6 +227,7 @@ public partial class FlyoutHubWindow : Window
             "Monitor" => TabMonitor,
             "Gaming" => TabGaming,
             "RGB" => TabRgb,
+            "Display" => TabDisplay,
             "Audio" => TabAudio,
             "Shelf" => TabShelf,
             "Clipboard" => TabClipboard,
@@ -259,10 +265,11 @@ public partial class FlyoutHubWindow : Window
             "Monitor" => (_monitorView ??= new MonitorView(_monitor, _settings), "Network, Internet Usage & PC Telemetry", "Wi-Fi/Ethernet, Session/Today/Month Usage, CPU/RAM/Disk & Processes"),
             "Gaming" => (_gamingView ??= new GamingView(_gaming, _settings, _music), "Gaming Mode & Telemetry HUD", "Normal / Gaming Switch, RTX GPU, CPU Temp, Live FPS, Crosshair & Boosters"),
             "RGB" => (_rgbView ??= new RgbStudioView(_rgb, _rgbProfiles, _rgbHttpBridge, _rgbReactive, _settings, _music), "RGB Studio & Hardware Sync", "Dynamic Hardware Avatars, USB Reactive Modes, Safety Guard & n8n API"),
+            "Display" => (_displayView ??= new DisplayStudioView(_brightness, _settings, _music), "Universal Display Studio", "LG UltraGear, Sony, Creo & Multi-Monitor DDC/CI, Eye-Care, Hz & VCP Lab"),
             "Audio" => (_audioView ??= new AudioView(_audio, _media, _music, _settings), "Audio Mixer & Ambient Soundtrack", "Windows Now Playing, Built-in Music, Output Switcher & Per-App Volume"),
             "Shelf" => (_shelfView ??= new ShelfView(_shelf, _popOutShelf), "File Drop Shelf", "Temporary Drag-and-Drop Parking Lot + 1-Click Zip"),
             "Clipboard" => (_clipboardView ??= new ClipboardView(_clipboard, _settings), "Clipboard & Snippets", "Searchable History, Plain-Text Strip & Pinned Templates"),
-            "Power" => (_powerView ??= new PowerView(_power, _pomodoro, _music), "Power, Caffeine & Focus", "Keep-Awake, Pomodoro Sprint, Power Plans & Shutdown Timer"),
+            "Power" => (_powerView ??= new PowerView(_power, _pomodoro, _laptop, _settings, _music), "Power, Laptop & Focus Center", "Battery Health, Lenovo/HP/ASUS Auto-Pilot, Power Slider, Caffeine & Timer"),
             "Toolbox" => (ToolboxTabView, "All-in-One Toolbox", "Screen OCR, Color Picker, Scratchpad, Converters, Image Tool & QR"),
             "PatchNotes" => (_patchNotesView ??= new PatchNotesView(_updates, _settings), "What's New & Updates", "DruTo Smart Assistant Release History & GitHub Auto-Update Check"),
             "Settings" => (_settingsView ??= new SettingsView(_settings, _music), "Customize DruTo Smart Assistant", "10 Themes, Windows Boot, Avatars, Music, Pill, Hotkeys & Backup"),
@@ -276,6 +283,7 @@ public partial class FlyoutHubWindow : Window
         if (tag == "Audio") _audioView?.RefreshAudio();
         if (tag == "Gaming") _gamingView?.LoadSettingsToUi();
         if (tag == "RGB") _rgbView?.RefreshView();
+        if (tag == "Display") _displayView?.RefreshView();
         if (tag == "Settings") _settingsView?.LoadFromSettings();
     }
 

@@ -23,7 +23,7 @@ public class UpdateCheckResult
 
 public class UpdateAndPatchNotesService
 {
-    public const string CurrentVersion = "3.0.0";
+    public const string CurrentVersion = "3.1.0";
     private readonly SettingsService _settings;
     private readonly HttpClient _http;
 
@@ -31,11 +31,25 @@ public class UpdateAndPatchNotesService
     {
         _settings = settings;
         _http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("DruToSmartAssistant/3.0");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("DruToSmartAssistant/3.1");
     }
 
     public static List<PatchReleaseEntry> GetBuiltInPatchNotes() => new()
     {
+        new PatchReleaseEntry
+        {
+            Version = "v3.1.0",
+            Date = "2026-12-30",
+            Title = "Universal Display Studio (LG/Sony/Creo/All Monitors) & Laptop Control Center",
+            Highlights = new()
+            {
+                "NEW Display Studio Tab: Auto-detects any connected monitor via EDID (LG UltraGear/Gaming, Sony INZONE/Bravia, Creo/Kreo, ASUS ROG/TUF, Dell Alienware, Samsung Odyssey, BenQ, MSI, Gigabyte & Laptop Panels) with custom glowing brand Monitor Avatars.",
+                "2-Stage DDC/CI Engine: Parses MCCS 2.2 manifests AND directly probes standard + brand-specific VCP features (Brightness, Contrast, Sharpness, Color Temp Presets, RGB Gains, Input Source Switcher, Monitor Speaker Volume, DPMS Standby, plus LG 0xF4 Game/Picture Mode, 0xF5 Overdrive, 0xF6 Black Stabilizer, 0xF7 FreeSync & Sony/ASUS/Dell gaming presets).",
+                "Universal Software Eye-Care (works on 100% of displays): Per-monitor Kelvin Warmth (2700K–6500K), Ultra-Dim below hardware 0%, Gamma calibration, Smart Night Schedule, Live Refresh Rate (Hz) Switcher & Global Brightness Hotkeys (Ctrl+Alt+Up / Down).",
+                "Total Monitor Customization: Custom nicknames, linked brightness offset calibration, hide/show any feature, 5 built-in + unlimited Custom Display Profiles synced with Gaming Mode, Live VCP Bus Scanner (0x10–0xFE), and Custom VCP Control Builder.",
+                "NEW Universal Laptop & Power Center (Lenovo Legion/IdeaPad/ThinkPad, HP OMEN/Victus, ASUS ROG/TUF, Dell/Alienware, Acer, MSI, Surface): Exact WMI Battery Health/Wear (mWh), Charge/Discharge Watts, Cycle Count, 1-Click Windows Battery Report, Windows 11 Power Slider (powrprof.dll), Quiet CPU Thermal Cap, Lid-Close Dock Mode, AC ↔ Battery Auto-Pilot (Auto 60Hz/Eco/Dim + 80% Charge Guard Alert), and safe Lenovo GameZone WMI controls."
+            }
+        },
         new PatchReleaseEntry
         {
             Version = "v3.0.0",

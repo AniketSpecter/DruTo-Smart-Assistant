@@ -142,9 +142,19 @@ Users who don't need elevated CPU/ETW sensors can choose **Standard Boot** (`HKC
   4. **USB Direct-Only Reactive RGB (`RgbReactiveService`):** Screen Ambilight (16×9 screen center downsample) and Audio Peak Pulse (`NAudio` `MasterPeakValue`) run at ~6 FPS (`160ms` interval) and strictly filter out `Motherboard` devices and any device lacking `Direct` mode.
 - **Local REST API Bridge (`RgbHttpBridgeService`):** Embedded `System.Net.HttpListener` bound to `127.0.0.1:8765` with `X-API-Key` authentication (exempting `/health`) so local n8n AI Agents or scripts can control PC lighting safely.
 
-### 3.6 External Monitor Brightness (`Services/MonitorBrightnessService.cs`)
-- Enumerates physical monitors via `user32.dll` (`EnumDisplayMonitors`) and reads/writes real monitor backlight hardware registers via Windows **`dxva2.dll` DDC/CI** (`GetMonitorBrightness` / `SetMonitorBrightness`).
-- Runs a lightweight 60-second timer to apply the optional **Night Auto-Dim Schedule** (e.g., 45% after 9:00 PM, restoring 85% at 6:00 AM).
+### 3.6 Universal Display Studio (`Services/MonitorBrightnessService.cs`, `Services/DisplayVendorCatalog.cs`)
+- **EDID Brand & Model Detection:** Correlates `EnumDisplayMonitors` + `EnumDisplayDevices` (`MONITOR\PNPXXXX\...`) with WMI `WmiMonitorID` (`ManufacturerName`, `UserFriendlyName`, `SerialNumberID`, `YearOfManufacture`) and `EnumDisplaySettings` (exact live resolution + all supported Hz refresh rates), plus WMI `WmiMonitorBrightness` for laptop internal panels.
+- **2-Stage DDC/CI Hardware Control (`dxva2.dll`):**
+  1. Parses the monitor's live MCCS 2.2 capabilities string (`GetCapabilitiesStringLength` + `CapabilitiesRequestAndCapabilitiesReply`) to discover exact supported VCP controls and dropdown options.
+  2. Directly probes universal MCCS codes (`0x10` Brightness, `0x12` Contrast, `0x14` Color Temp, `0x16/18/1A` RGB Gains, `0x60` Input Source, `0x62` Speaker Volume, `0x87` Sharpness, `0x8A` Saturation, `0x8D` Mute, `0xD6` Power Mode, `0xDC` Display Mode) **plus** vendor-specific extensions (e.g., LG `0xF4` Game/Picture Mode, `0xF5` Overdrive, `0xF6` Black Stabilizer, `0xF7` FreeSync; Sony `0xE0`/`0xE2`/`0xE4`; ASUS/Dell/BenQ/Samsung/Creo).
+- **Universal Software Eye-Care (`gdi32.dll` `SetDeviceGammaRamp`):** Independent per-monitor Kelvin Warmth (`2700K–6500K`), Ultra-Dim (`25%–100%`), and Gamma (`0.75–1.35`) with original gamma ramp capture and clean restoration on reset or exit.
+- **Live Refresh Rate Switching (`ChangeDisplaySettingsEx`), Display Profiles & VCP Hardware Bus Scanner (`0x10–0xFE`):** Persisted in `%APPDATA%\DruToSmartAssistant\display_config.json`.
+
+### 3.6b Universal Laptop & Power Control Engine (`Services/LaptopControlService.cs`)
+- **OEM & Chassis Auto-Detection:** Inspects `Win32_ComputerSystem` + `Win32_SystemEnclosure` to identify Desktop PC vs. Laptop OEMs (**Lenovo Legion/IdeaPad/ThinkPad, HP OMEN/Victus, ASUS ROG/TUF, Dell/Alienware, Acer, MSI, Razer, Surface**).
+- **Exact Battery Health & Telemetry (`root\wmi`):** Queries `BatteryStaticData`, `BatteryFullChargedCapacity`, `BatteryStatus`, and `BatteryCycleCount` for exact Design vs. Full Capacity (mWh), Health/Wear %, live Charge/Discharge Watts, Voltage, and Cycle Count, plus 1-click `powercfg /batteryreport`.
+- **Windows 11 Power Slider & Universal Controls:** Uses `powrprof.dll` `PowerSetActiveOverlayScheme` (*Power Efficiency / Balanced / Best Performance*), `powercfg` CPU Max Processor State quiet thermal cap, Clamshell Lid-Close Dock Mode (`Do Nothing` on AC), and **Smart AC ↔ Battery Auto-Pilot** (automatic `60 Hz` / Efficiency / Dimming on battery, restoring max Hz on AC).
+- **Safe OEM WMI Probing (Zero Unsafe Kernel Drivers):** Dynamically detects and exposes official ACPI/WMI classes such as Lenovo `LENOVO_GAMEZONE_DATA` (`SetSmartFanMode`, Win-Key Lock, Touchpad Lock, Panel Overdrive), HP `hpqBIntM`, ASUS `AsusAtkWmi_WMNB`, and Dell `DCIM_BIOSService`.
 
 ### 3.7 Audio, Now Playing & Procedural Ambient Music (`Services/AudioService.cs`, `MediaControlService.cs`, `SoundAndMusicService.cs`)
 - **Default Audio Switching:** Uses CoreAudio `IPolicyConfig` COM interop + `NAudio` `MMDeviceEnumerator` for 1-click speaker/headphone switching and per-application `AudioSessionControl` volume sliders.
@@ -206,6 +216,7 @@ All user data stays **100% on your PC** inside `%APPDATA%\DruToSmartAssistant\`:
 | `settings.json` | All preferences, themes, hotkeys, favorites, snippets, scratchpad, and module toggles |
 | `weather_cache.json` | Last fetched Open-Meteo bundle for instant offline boot display |
 | `network_usage.json` | Persistent daily (Wi-Fi / Ethernet split) and monthly internet usage totals |
+| `display_config.json` | Per-monitor nicknames, brightness offsets, hidden/custom VCP controls, and saved Display Profiles |
 | `rgb_profiles.json` | Built-in and custom RGB lighting presets |
 | `crash.log` | Local exception trace (only created if an unhandled error occurs) |
 

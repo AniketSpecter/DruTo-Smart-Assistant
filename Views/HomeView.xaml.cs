@@ -55,6 +55,7 @@ public partial class HomeView : UserControl
         _weather.WeatherUpdated += b => Dispatcher.Invoke(() => RenderWeather(b));
         _monitor.StatsUpdated += s => Dispatcher.Invoke(() => RenderStats(s));
         _power.StateChanged += () => Dispatcher.Invoke(UpdateQuickStates);
+        _brightness.DisplaysUpdated += () => Dispatcher.Invoke(SyncHomeDisplayCard);
         _settings.SettingsChanged += _ => Dispatcher.Invoke(RefreshThemeAndCompanion);
 
         _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -76,24 +77,38 @@ public partial class HomeView : UserControl
             BrightnessCard.Visibility = Visibility.Collapsed;
             return;
         }
-        var mons = await Task.Run(() => _brightness.RefreshMonitors());
-        var ddc = mons.FirstOrDefault(m => m.SupportsDdc);
-        Dispatcher.Invoke(() =>
+        await Task.Run(() => _brightness.RefreshMonitors());
+        Dispatcher.Invoke(SyncHomeDisplayCard);
+    }
+
+    private void SyncHomeDisplayCard()
+    {
+        if (!_settings.Current.EnableDdcBrightness)
         {
-            _loadingBrightness = true;
-            if (ddc != null)
-            {
-                BrightnessCard.Visibility = Visibility.Visible;
-                MonitorNameSubText.Text = mons.Count > 1 ? $"{ddc.Name} (+{mons.Count - 1})" : ddc.Name;
-                HomeBrightnessSlider.Value = ddc.Brightness;
-                HomeBrightnessPct.Text = $"{ddc.Brightness}%";
-            }
-            else
-            {
-                BrightnessCard.Visibility = Visibility.Collapsed;
-            }
-            _loadingBrightness = false;
-        });
+            BrightnessCard.Visibility = Visibility.Collapsed;
+            return;
+        }
+        var mons = _brightness.Monitors;
+        var primary = mons.FirstOrDefault(m => m.IsPrimary) ?? mons.FirstOrDefault();
+        _loadingBrightness = true;
+        if (primary != null)
+        {
+            BrightnessCard.Visibility = Visibility.Visible;
+            MonitorNameSubText.Text = mons.Count > 1 ? $"{primary.DisplayTitle} (+{mons.Count - 1})" : primary.DisplayTitle;
+            HomeBrightnessSlider.Value = Math.Clamp(primary.Brightness, 0, 100);
+            HomeBrightnessPct.Text = $"{primary.Brightness}%";
+        }
+        else
+        {
+            BrightnessCard.Visibility = Visibility.Collapsed;
+        }
+        _loadingBrightness = false;
+    }
+
+    private void OpenDisplayStudio_Click(object sender, RoutedEventArgs e)
+    {
+        _music.PlaySfx(UiSfxKind.Click);
+        _navigate("Display");
     }
 
     private void HomeBrightness_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)

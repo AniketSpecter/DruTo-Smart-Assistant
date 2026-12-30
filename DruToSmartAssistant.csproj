@@ -13,10 +13,10 @@
     <Product>DruTo Smart Assistant</Product>
     <Company>Aniket</Company>
     <Authors>Aniket</Authors>
-    <Description>DruTo Smart Assistant — Windows 11 Fluent Taskbar Weather, Internet Telemetry, Gaming HUD, DDC/CI Display &amp; Dynamic RGB Suite by Aniket</Description>
-    <Version>3.0.0</Version>
-    <AssemblyVersion>3.0.0.0</AssemblyVersion>
-    <FileVersion>3.0.0.0</FileVersion>
+    <Description>DruTo Smart Assistant — Windows 11 Fluent Taskbar Weather, Internet Telemetry, Gaming HUD, Universal Display Studio, Laptop Control &amp; Dynamic RGB Suite by Aniket</Description>
+    <Version>3.1.0</Version>
+    <AssemblyVersion>3.1.0.0</AssemblyVersion>
+    <FileVersion>3.1.0.0</FileVersion>
     <ApplicationIcon>Assets\Brand\druto_logo.ico</ApplicationIcon>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>

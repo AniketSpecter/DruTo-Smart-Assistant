@@ -67,6 +67,9 @@
                         <RadioButton x:Name="TabRgb" Style="{StaticResource RailNavButton}" GroupName="Nav" Checked="Tab_Checked" Tag="RGB" ToolTip="RGB Studio (Hardware Avatars, Reactive Sync &amp; n8n API)">
                             <TextBlock Text="&#xEA80;" FontFamily="{StaticResource FluentIconFont}" FontSize="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                         </RadioButton>
+                        <RadioButton x:Name="TabDisplay" Style="{StaticResource RailNavButton}" GroupName="Nav" Checked="Tab_Checked" Tag="Display" ToolTip="Display Studio (LG, Sony, Creo, Multi-Monitor DDC/CI, Eye-Care &amp; Profiles)">
+                            <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource FluentIconFont}" FontSize="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                        </RadioButton>
                         <RadioButton x:Name="TabAudio" Style="{StaticResource RailNavButton}" GroupName="Nav" Checked="Tab_Checked" Tag="Audio" ToolTip="Audio Mixer, Now Playing &amp; Ambient Music">
                             <TextBlock Text="&#xE767;" FontFamily="{StaticResource FluentIconFont}" FontSize="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                         </RadioButton>

@@ -1,6 +1,6 @@
-# Build & Package DruTo Smart Assistant v3.0.0 (ReadyToRun Binary + Setup.exe + Portable ZIP)
+# Build & Package DruTo Smart Assistant (ReadyToRun Binary + Setup.exe + Portable ZIP)
 param(
-    [string]$Version = "3.0.0"
+    [string]$Version = "3.1.0"
 )
 
 $ErrorActionPreference = "Stop"
@@ -28,7 +28,7 @@ $isccCandidates = @(
 $iscc = $isccCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
 
 if ($iscc) {
-    & $iscc ".\installer\DruToSmartAssistant.iss"
+    & $iscc "/DMyAppVersion=$Version" ".\installer\DruToSmartAssistant.iss"
     Write-Host "Setup.exe created in .\release\" -ForegroundColor Green
 } else {
     Write-Host "Inno Setup (ISCC.exe) not found! Install via: winget install --id JRSoftware.InnoSetup -e --scope user" -ForegroundColor Yellow

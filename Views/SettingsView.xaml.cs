@@ -183,6 +183,7 @@ public partial class SettingsView : UserControl
             ModMonitor.IsChecked = s.EnableMonitorModule;
             ModGaming.IsChecked = s.EnableGamingModule;
             ModRgb.IsChecked = s.EnableRgbModule;
+            ModDisplay.IsChecked = s.EnableDisplayModule;
             ModAudio.IsChecked = s.EnableAudioModule;
             ModShelf.IsChecked = s.EnableShelfModule;
             ModClipboard.IsChecked = s.EnableClipboardModule;
@@ -272,6 +273,7 @@ public partial class SettingsView : UserControl
         s.EnableMonitorModule = ModMonitor.IsChecked == true;
         s.EnableGamingModule = ModGaming.IsChecked == true;
         s.EnableRgbModule = ModRgb.IsChecked == true;
+        s.EnableDisplayModule = ModDisplay.IsChecked == true;
         s.EnableAudioModule = ModAudio.IsChecked == true;
         s.EnableShelfModule = ModShelf.IsChecked == true;
         s.EnableClipboardModule = ModClipboard.IsChecked == true;
@@ -369,7 +371,7 @@ public partial class SettingsView : UserControl
     private void ResetAll_Click(object sender, RoutedEventArgs e)
     {
         var s = _settingsService.Current;
-        s.EnableHomeModule = s.EnableWeatherModule = s.EnableMonitorModule = s.EnableGamingModule = s.EnableRgbModule = s.EnableAudioModule =
+        s.EnableHomeModule = s.EnableWeatherModule = s.EnableMonitorModule = s.EnableGamingModule = s.EnableRgbModule = s.EnableDisplayModule = s.EnableAudioModule =
             s.EnableShelfModule = s.EnableClipboardModule = s.EnablePowerModule = s.EnableToolboxModule = true;
         s.ShowAvatar = true;
         s.Avatar = AvatarStyle.AutoByTheme;

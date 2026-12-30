@@ -23,6 +23,8 @@ public partial class App : Application
     private const int HotkeyOcrId = 9003;
     private const int HotkeyColorId = 9004;
     private const int HotkeyAlwaysOnTopId = 9005;
+    private const int HotkeyBrightUpId = 9006;
+    private const int HotkeyBrightDownId = 9007;
 
     private Mutex? _singleInstanceMutex;
     private CancellationTokenSource? _ipcCts;
@@ -41,6 +43,7 @@ public partial class App : Application
     private ThemePreset _lastAppliedTheme;
     private PowerCaffeineService _powerService = null!;
     private PomodoroService _pomodoroService = null!;
+    private LaptopControlService _laptopService = null!;
     private AudioService _audioService = null!;
     private MediaControlService _mediaService = null!;
     private SoundAndMusicService _musicService = null!;
@@ -100,6 +103,7 @@ public partial class App : Application
         _mediaService = new MediaControlService();
         _musicService = new SoundAndMusicService(_settingsService);
         _brightnessService = new MonitorBrightnessService(_settingsService);
+        _laptopService = new LaptopControlService(_settingsService, _brightnessService);
         _clipboardService = new ClipboardService(_settingsService);
         _shelfService = new FileShelfService();
         _utilityService = new UtilityService();
@@ -126,6 +130,7 @@ public partial class App : Application
             _shelfService,
             _powerService,
             _pomodoroService,
+            _laptopService,
             _audioService,
             _mediaService,
             _musicService,
@@ -189,6 +194,9 @@ public partial class App : Application
                 ShowTrayNotification(title, msg, Forms.ToolTipIcon.Info);
             });
 
+        _laptopService.LaptopNotificationRequested += (title, msg) =>
+            Dispatcher.Invoke(() => ShowTrayNotification(title, msg, Forms.ToolTipIcon.Info));
+
         _monitorService.StatsUpdated += stats =>
         {
             _pillWindow.UpdateSystemStats(stats);
@@ -205,6 +213,11 @@ public partial class App : Application
             {
                 string prof = isGaming ? _settingsService.Current.RgbGamingProfileName : _settingsService.Current.RgbNormalProfileName;
                 _ = Task.Run(() => _rgbService.ApplyProfile(prof));
+            }
+            if (_settingsService.Current.DisplaySyncWithGamingMode && _brightnessService.Monitors.Count > 0)
+            {
+                string dProf = isGaming ? _settingsService.Current.DisplayGamingProfileName : _settingsService.Current.DisplayNormalProfileName;
+                _ = Task.Run(() => _brightnessService.ApplyProfile(dProf));
             }
             ShowTrayNotification(
                 isGaming ? "Gaming Mode Active" : "Normal Mode Restored",
@@ -257,6 +270,7 @@ public partial class App : Application
         // 5. Start Background Services
         _monitorService.Start();
         _gamingService.Start();
+        _laptopService.Start();
         _clipboardService.StartListening();
         _musicService.ApplySettings();
         _rgbHttpBridge.ApplySettings();
@@ -369,7 +383,7 @@ public partial class App : Application
     private void RefreshHotkeyRegistrations()
     {
         if (_hotkeyHost == null) return;
-        foreach (int id in new[] { HotkeyClipboardId, HotkeyGamingId, HotkeyOcrId, HotkeyColorId, HotkeyAlwaysOnTopId })
+        foreach (int id in new[] { HotkeyClipboardId, HotkeyGamingId, HotkeyOcrId, HotkeyColorId, HotkeyAlwaysOnTopId, HotkeyBrightUpId, HotkeyBrightDownId })
             Win32Helper.UnregisterHotKey(_hotkeyHost.Handle, id);
 
         if (_settingsService.Current.EnableGlobalHotkeys)
@@ -379,6 +393,11 @@ public partial class App : Application
             Win32Helper.RegisterHotKey(_hotkeyHost.Handle, HotkeyOcrId, Win32Helper.MOD_CONTROL | Win32Helper.MOD_ALT, 0x4F);           // Ctrl+Alt+O
             Win32Helper.RegisterHotKey(_hotkeyHost.Handle, HotkeyColorId, Win32Helper.MOD_CONTROL | Win32Helper.MOD_ALT, 0x43);         // Ctrl+Alt+C
             Win32Helper.RegisterHotKey(_hotkeyHost.Handle, HotkeyAlwaysOnTopId, Win32Helper.MOD_CONTROL | Win32Helper.MOD_WIN, 0x54);   // Ctrl+Win+T
+            if (_settingsService.Current.EnableDisplayHotkeys)
+            {
+                Win32Helper.RegisterHotKey(_hotkeyHost.Handle, HotkeyBrightUpId, Win32Helper.MOD_CONTROL | Win32Helper.MOD_ALT, 0x26);   // Ctrl+Alt+Up
+                Win32Helper.RegisterHotKey(_hotkeyHost.Handle, HotkeyBrightDownId, Win32Helper.MOD_CONTROL | Win32Helper.MOD_ALT, 0x28); // Ctrl+Alt+Down
+            }
         }
     }
 
@@ -419,6 +438,12 @@ public partial class App : Application
                 }
                 handled = true;
             }
+            else if (id == HotkeyBrightUpId || id == HotkeyBrightDownId)
+            {
+                int delta = id == HotkeyBrightUpId ? 10 : -10;
+                _ = Task.Run(() => _brightnessService.StepAllBrightness(delta));
+                handled = true;
+            }
         }
         return IntPtr.Zero;
     }
@@ -437,6 +462,8 @@ public partial class App : Application
         menu.Items.Add("Open DruTo Smart Assistant", null, (_, _) => Dispatcher.Invoke(() => _flyoutWindow.ShowAtAnchor(null)));
         menu.Items.Add("Toggle Normal / Gaming Mode (Ctrl+Shift+G)", null, (_, _) => Dispatcher.Invoke(() => _gamingService.ToggleGamingMode()));
         menu.Items.Add("RGB Studio", null, (_, _) => Dispatcher.Invoke(() => { _flyoutWindow.SelectTab("RGB"); _flyoutWindow.ShowAtAnchor(null); }));
+        menu.Items.Add("Display Studio (Monitors)", null, (_, _) => Dispatcher.Invoke(() => { _flyoutWindow.SelectTab("Display"); _flyoutWindow.ShowAtAnchor(null); }));
+        menu.Items.Add("Power & Laptop Center", null, (_, _) => Dispatcher.Invoke(() => { _flyoutWindow.SelectTab("Power"); _flyoutWindow.ShowAtAnchor(null); }));
         menu.Items.Add("RGB All Off (Stealth)", null, (_, _) => _ = Task.Run(() => _rgbService.TurnAllOff()));
         menu.Items.Add("Refresh Weather", null, async (_, _) => await _weatherService.RefreshAsync());
         menu.Items.Add(new Forms.ToolStripSeparator());
@@ -604,7 +631,7 @@ public partial class App : Application
         try { _ipcCts?.Cancel(); } catch { }
         if (_hotkeyHost != null)
         {
-            foreach (int id in new[] { HotkeyClipboardId, HotkeyGamingId, HotkeyOcrId, HotkeyColorId, HotkeyAlwaysOnTopId })
+            foreach (int id in new[] { HotkeyClipboardId, HotkeyGamingId, HotkeyOcrId, HotkeyColorId, HotkeyAlwaysOnTopId, HotkeyBrightUpId, HotkeyBrightDownId })
                 Win32Helper.UnregisterHotKey(_hotkeyHost.Handle, id);
             _hotkeyHost.Dispose();
         }
@@ -612,6 +639,7 @@ public partial class App : Application
         _rgbReactive?.Dispose();
         _rgbHttpBridge?.Dispose();
         _rgbService?.Dispose();
+        _laptopService?.Dispose();
         _brightnessService?.Dispose();
         _gamingService?.Dispose();
         _monitorService?.Dispose();

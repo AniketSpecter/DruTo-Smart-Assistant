@@ -222,12 +222,28 @@ public class AppSettings
     public bool AutoCheckUpdates { get; set; } = true;
     public string GitHubRepoSlug { get; set; } = "AniketSpecter/DruTo-Smart-Assistant";
 
-    // Display DDC/CI Monitor Brightness
+    // Display Studio (Universal Multi-Monitor DDC/CI, Eye-Care & Profiles)
     public bool EnableDdcBrightness { get; set; } = true;
+    public bool DisplayLinkBrightness { get; set; } = false;
+    public bool DisplaySyncWithGamingMode { get; set; } = true;
+    public string DisplayGamingProfileName { get; set; } = "Gaming";
+    public string DisplayNormalProfileName { get; set; } = "Coding";
     public bool EnableNightDimSchedule { get; set; } = false;
     public int NightDimStartHour { get; set; } = 21;
+    public int DisplayNightEndHour { get; set; } = 6;
     public int NightDimBrightness { get; set; } = 45;
+    public int DisplayNightWarmthKelvin { get; set; } = 4000;
     public int DayBrightness { get; set; } = 85;
+    public bool EnableDisplayHotkeys { get; set; } = true;
+
+    // Universal Laptop & Power Automation (Lenovo, HP, ASUS, Dell, Acer, MSI, Surface)
+    public bool LaptopAutoSwitchOnBattery { get; set; } = true;
+    public bool LaptopAuto60HzOnBattery { get; set; } = true;
+    public bool LaptopAutoPowerModeOnBattery { get; set; } = true;
+    public bool LaptopAutoDimOnBattery { get; set; } = true;
+    public int LaptopBatteryBrightness { get; set; } = 55;
+    public bool LaptopChargeLimitAlertEnabled { get; set; } = true;
+    public int LaptopChargeLimitAlertPercent { get; set; } = 80;
 
     // USB Direct-Mode Reactive RGB (ASUS TUF K3 / G502 HERO only - never touches Motherboard)
     public RgbReactiveMode RgbReactiveMode { get; set; } = RgbReactiveMode.Off;
@@ -243,6 +259,7 @@ public class AppSettings
     public bool EnableToolboxModule { get; set; } = true;
     public bool EnableGamingModule { get; set; } = true;
     public bool EnableRgbModule { get; set; } = true;
+    public bool EnableDisplayModule { get; set; } = true;
 
     // RGB Studio & OpenRGB SDK Settings
     public string OpenRgbHost { get; set; } = "127.0.0.1";

@@ -4,6 +4,23 @@ All notable changes to **DruTo Smart Assistant** (created by Aniket) are documen
 
 ---
 
+## [3.1.0] — 2026-12-30
+### Universal Display Studio (All Monitor Brands) & Universal Laptop Control Center
+- **Universal Display Studio (New Dedicated Tab):**
+  - **EDID Brand & Model Auto-Detection:** Identifies **LG / LG UltraGear**, **Sony INZONE / Bravia**, **Creo / Kreo**, **ASUS ROG / TUF**, **Dell / Alienware**, **Samsung Odyssey**, **BenQ ZOWIE / MOBIUZ**, **MSI**, **Gigabyte AORUS**, **AOC**, **Acer**, **HP OMEN**, **Lenovo Legion**, **ViewSonic**, **Philips**, **Apple**, **EIZO**, and **Internal Laptop Panels (WMI)** with brand-styled glowing **Monitor Avatars**.
+  - **2-Stage DDC/CI Hardware Control Engine:** Reads full MCCS 2.2 capability strings *and* directly probes standard & vendor-specific VCP controls even on monitors that omit MCCS manifests (Brightness, Contrast, Sharpness, Color Temp Presets, Hardware Red/Green/Blue Gains, Input Source Switcher `DP/HDMI/USB-C`, Built-in Monitor Speaker Volume, DPMS Screen Standby, LG `0xF4` Game/Picture Mode, `0xF5` Overdrive, `0xF6` Black Stabilizer, `0xF7` FreeSync, Sony `0xDC`/`0xE0`/`0xE2`/`0xE4`, ASUS/Dell/BenQ gaming controls).
+  - **Universal Software Eye-Care (100% of Displays):** Independent per-monitor Kelvin Warmth (`2700K–6500K`), Ultra-Dim (`25%–100%`), and Gamma (`0.75–1.35`) via `gdi32.dll`, cleanly restored on reset or app exit + Smart Night Eye-Care Schedule.
+  - **Live Refresh Rate (Hz) Switcher**, **Linked Multi-Monitor Brightness Sync** with per-monitor offset calibration, **5 Built-In + Unlimited Custom Display Profiles** (`Gaming`, `Coding`, `Cinema`, `Night Reader`, `Daylight Max`) auto-synced with Gaming Mode, and **Global Brightness Hotkeys (`Ctrl+Alt+Up` / `Ctrl+Alt+Down`)**.
+  - **Per-Monitor Customization & VCP Hardware Lab:** Custom monitor nicknames, toggle visibility of any feature, **VCP Hardware Bus Scanner (`0x10–0xFE`)**, and **Custom VCP Control Builder** (add any hex VCP slider, dropdown, or action button on any monitor).
+- **Universal Laptop & Power Center (Upgraded Power Tab):**
+  - **Works Across All Windows 11 Laptops & Desktops:** Inspired by *Lenovo Legion Toolkit*, *ASUS G-Helper*, and *HP OmenMon* — zero unsafe kernel drivers, 100% native Windows/WMI/ACPI.
+  - **Exact Battery Health & Live Telemetry (`root\wmi`):** Design vs. Full Charged Capacity (mWh), Battery Health % & Wear %, live Charge/Discharge Watts, Voltage, Cycle Count, 80% Charge Guard Alert, and **1-Click Windows Battery Report (`powercfg /batteryreport`)**.
+  - **Windows 11 Native Power Mode Slider (`powrprof.dll`):** Instant 1-click switch between *Power Efficiency*, *Balanced*, and *Best Performance*.
+  - **Smart AC ↔ Battery Auto-Pilot:** Automatically drops to `60 Hz`, switches to *Power Efficiency*, and dims screen brightness on battery — restoring max refresh rate and performance on AC.
+  - **Quiet Fan CPU Thermal Cap** (`80%` / `95%` / `100%`), **Clamshell / External Monitor Lid-Close Dock Mode** (`Do Nothing` / `Sleep` / `Hibernate` on AC), and **Safe OEM WMI Controls** (auto-activated Lenovo GameZone `Quiet/Balanced/Performance`, Win-Key Lock, Touchpad Lock, Panel Overdrive + HP/ASUS/Dell WMI detection).
+
+---
+
 ## [3.0.0] — 2026-12-30
 ### Major Release: DruTo Smart Assistant Rebrand, Setup.exe Installer & Performance Overhaul
 - **New Brand Identity & Logo:** Rebranded to **DruTo Smart Assistant** with a custom glassmorphic DruTo speedometer-bolt emblem and multi-resolution Windows icon (`16px–256px`).

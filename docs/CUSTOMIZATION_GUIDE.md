@@ -115,8 +115,13 @@ Switch themes from **⚙ Settings → Theme Studio**, the **Home Dashboard → S
 | **AQI Alert Threshold** | `AqiAlertThreshold` | `0` – `500` | `150` | Alerts when US AQI ≥ value. |
 | **Monthly Data Cap (GB)** | `MonthlyDataCapGb` | Double (GB) | `500.0` | Target used by the Monthly Data Usage progress bar in the Monitor tab. |
 | **Enable Live Ping Monitor** | `EnablePingMonitor` | `bool` | `true` | Pings `1.1.1.1` for live latency readout in Home, Monitor, and Gaming HUD. |
-| **External Monitor DDC/CI Brightness** | `EnableDdcBrightness` | `bool` | `true` | Shows hardware brightness slider on the Home Dashboard for DisplayPort/HDMI monitors supporting DDC/CI. |
-| **Auto-Dim External Monitor at Night** | `EnableNightDimSchedule` | `bool` | `false` | Automatically dims DDC/CI monitors to `NightDimBrightness` (`45%`) starting at `NightDimStartHour` (`21` = 9:00 PM) and restores `DayBrightness` (`85%`) at 6:00 AM. |
+| **External Monitor DDC/CI Brightness** | `EnableDdcBrightness` | `bool` | `true` | Shows hardware brightness slider + Display Studio shortcut on the Home Dashboard. |
+| **Linked Multi-Monitor Brightness Sync** | `DisplayLinkBrightness` | `bool` | `false` | Syncs brightness changes across all monitors using each monitor's calibrated `LinkedBrightnessOffset` (`-30` to `+30%`). |
+| **Sync Display Profile with Gaming Mode** | `DisplaySyncWithGamingMode` | `bool` | `true` | Auto-applies `DisplayGamingProfileName` (`"Gaming"`) in Gaming Mode and `DisplayNormalProfileName` (`"Coding"`) in Normal Mode. |
+| **Global Display Brightness Hotkeys** | `EnableDisplayHotkeys` | `bool` | `true` | Enables `Ctrl + Alt + Up` (+10%) and `Ctrl + Alt + Down` (-10%) across all displays. |
+| **Smart Night Eye-Care Schedule** | `EnableNightDimSchedule` | `bool` | `false` | Auto-dims to `NightDimBrightness` (`45%`) + `DisplayNightWarmthKelvin` (`4000K`) between `NightDimStartHour` (`21`) and `DisplayNightEndHour` (`6`), restoring `DayBrightness` (`85%`) & `6500K`. |
+| **Laptop AC ↔ Battery Auto-Pilot** | `LaptopAutoSwitchOnBattery`, `LaptopAuto60HzOnBattery`, `LaptopAutoPowerModeOnBattery`, `LaptopAutoDimOnBattery` | `bool` | `true` | Automatically drops to 60 Hz, Power Efficiency, and `LaptopBatteryBrightness` (`55%`) on battery, restoring max Hz & AC settings when plugged in. |
+| **Laptop Battery Charge Guard Alert** | `LaptopChargeLimitAlertEnabled` / `LaptopChargeLimitAlertPercent` | `bool` / `int` | `true` / `80` | Notifies when charging reaches your target health limit (e.g., 80%). |
 
 ---
 
@@ -189,6 +194,7 @@ Every single left-rail module can be independently hidden or disabled in **⚙ S
 | Network, Data Usage & System Monitor | `EnableMonitorModule` | `true` |
 | Gaming Mode, FPS/GPU/CPU HUD & Crosshair | `EnableGamingModule` | `true` |
 | RGB Studio (OpenRGB & n8n API) | `EnableRgbModule` | `true` |
+| Display Studio (Universal Multi-Monitor DDC/CI & Eye-Care) | `EnableDisplayModule` | `true` |
 | Audio Mixer & Now Playing | `EnableAudioModule` | `true` |
 | File Drop Shelf | `EnableShelfModule` | `true` |
 | Clipboard & Snippets | `EnableClipboardModule` | `true` |

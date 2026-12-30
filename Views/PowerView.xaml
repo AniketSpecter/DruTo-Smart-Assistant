@@ -3,13 +3,137 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
         <StackPanel>
-            <!-- 1. Caffeine Keep-Awake -->
-            <Border Style="{StaticResource HeroBentoCard}" Margin="0,0,0,10">
+            <!-- 1. Universal Laptop & Windows 11 Power Mode Command Card -->
+            <Border Style="{StaticResource HeroBentoCard}" Margin="0,0,0,10" Padding="13,11">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="6,1.5" Margin="0,0,6,0">
+                                    <TextBlock x:Name="OemBadgeText" Text="WINDOWS 11 PC" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                </Border>
+                                <TextBlock x:Name="PowerSourceText" Text="AC Power" FontSize="10" Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock x:Name="MachineModelText" Text="Detecting Laptop / PC Hardware…" FontSize="12.5" FontWeight="Bold" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="OemCapsText" Text="Universal Power &amp; Battery Engine" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button x:Name="LaptopPreviewBtn" Content="Preview Laptop UI" Style="{StaticResource SoftButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Padding="8,4" FontSize="10" Click="ToggleLaptopPreview_Click" ToolTip="Preview full laptop battery &amp; auto-pilot controls on desktop PCs"/>
+                    </Grid>
+
+                    <!-- Windows 11 Native Power Slider (Better Battery / Balanced / Best Performance) -->
+                    <TextBlock Text="WINDOWS 11 POWER MODE SLIDER" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                    <UniformGrid Columns="3">
+                        <Button x:Name="OverlayEcoBtn" Content="Power Efficiency" Style="{StaticResource SoftButton}" Margin="0,0,4,0" Padding="6,6" FontSize="11" Click="OverlayMode_Click" Tag="BetterBattery"/>
+                        <Button x:Name="OverlayBalancedBtn" Content="Balanced" Style="{StaticResource AccentButton}" Margin="2,0,2,0" Padding="6,6" FontSize="11" Click="OverlayMode_Click" Tag="Balanced"/>
+                        <Button x:Name="OverlayPerfBtn" Content="Best Performance" Style="{StaticResource SoftButton}" Margin="4,0,0,0" Padding="6,6" FontSize="11" Click="OverlayMode_Click" Tag="BestPerformance"/>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- 2. Universal Laptop Battery Health, Telemetry & AC/Battery Auto-Pilot -->
+            <Border x:Name="LaptopBatteryCard" Style="{StaticResource BentoCard}" Margin="0,0,0,10" Visibility="Collapsed">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <StackPanel>
+                            <TextBlock Text="LAPTOP BATTERY HEALTH &amp; CARE (ALL BRANDS)" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                            <TextBlock x:Name="BatteryStateLine" Text="100% • AC Plugged" FontSize="13.5" FontWeight="Bold" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <Button Content="Battery Report" Style="{StaticResource SoftButton}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="9,5" FontSize="10.5" Click="OpenBatteryReport_Click" ToolTip="Generate &amp; open official Windows powercfg /batteryreport"/>
+                    </Grid>
+
+                    <UniformGrid Columns="4" Margin="0,0,0,8">
+                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="8,6" Margin="0,0,4,0">
+                            <StackPanel>
+                                <TextBlock Text="HEALTH" FontSize="8.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="BatHealthText" Text="--%" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" FontFamily="Consolas"/>
+                                <TextBlock x:Name="BatWearText" Text="Wear --%" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="8,6" Margin="2,0,2,0">
+                            <StackPanel>
+                                <TextBlock Text="CAPACITY" FontSize="8.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="BatCapText" Text="-- Wh" FontSize="12.5" FontWeight="Bold" FontFamily="Consolas"/>
+                                <TextBlock x:Name="BatDesignText" Text="of -- Wh" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="8,6" Margin="2,0,2,0">
+                            <StackPanel>
+                                <TextBlock Text="POWER RATE" FontSize="8.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="BatWattsText" Text="-- W" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" FontFamily="Consolas"/>
+                                <TextBlock x:Name="BatVoltsText" Text="-- V" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="8,6" Margin="4,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="CYCLES" FontSize="8.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="BatCyclesText" Text="--" FontSize="13.5" FontWeight="Bold" FontFamily="Consolas"/>
+                                <TextBlock x:Name="BatEtaText" Text="--" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <!-- Smart AC <-> Battery Auto-Pilot (Inspired by G-Helper & Lenovo Legion Toolkit) -->
+                    <TextBlock Text="SMART BATTERY AUTO-PILOT (LENOVO / HP / ASUS / DELL / ACER / MSI)" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,4"/>
+                    <CheckBox x:Name="AutoBatteryPilotCheck" Content="Enable Smart Auto-Switch when Unplugging / Plugging Charger" Click="LaptopToggle_Changed"/>
+                    <CheckBox x:Name="Auto60HzCheck" Content="Drop to 60 Hz on Battery → Restore Max Hz on AC Power" Click="LaptopToggle_Changed"/>
+                    <CheckBox x:Name="AutoEcoModeCheck" Content="Auto Power Efficiency on Battery → Balanced on AC Power" Click="LaptopToggle_Changed"/>
+                    <CheckBox x:Name="AutoDimBatCheck" Content="Auto Dim Screen to 55% on Battery → Restore Day % on AC" Click="LaptopToggle_Changed"/>
+                    <CheckBox x:Name="ChargeGuardCheck" Content="Battery Charge Guard Alert at 80% (Extends Battery Lifespan)" Click="LaptopToggle_Changed"/>
+
+                    <!-- Lid-Close Clamshell / External Monitor Dock Mode -->
+                    <TextBlock Text="LID-CLOSE EXTERNAL MONITOR DOCK MODE (ON AC)" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,5"/>
+                    <UniformGrid Columns="3">
+                        <Button Content="Do Nothing (Dock)" Style="{StaticResource SoftButton}" Margin="0,0,4,0" Padding="5,6" FontSize="10.5" Click="LidAction_Click" Tag="DoNothing"/>
+                        <Button Content="Sleep on Close" Style="{StaticResource SoftButton}" Margin="2,0,2,0" Padding="5,6" FontSize="10.5" Click="LidAction_Click" Tag="Sleep"/>
+                        <Button Content="Hibernate" Style="{StaticResource SoftButton}" Margin="4,0,0,0" Padding="5,6" FontSize="10.5" Click="LidAction_Click" Tag="Hibernate"/>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- 3. OEM Hardware Panel (Auto-shown on Lenovo Legion/IdeaPad GameZone WMI) -->
+            <Border x:Name="LenovoOemCard" Style="{StaticResource BentoCard}" Margin="0,0,0,10" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="LENOVO LEGION / GAMEZONE DIRECT WMI CONTROLS" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,7"/>
+                    <UniformGrid Columns="3" Margin="0,0,0,8">
+                        <Button x:Name="LenQuietBtn" Content="Quiet" Style="{StaticResource SoftButton}" Margin="0,0,4,0" Click="LenovoThermal_Click" Tag="Quiet"/>
+                        <Button x:Name="LenBalBtn" Content="Balanced" Style="{StaticResource SoftButton}" Margin="2,0,2,0" Click="LenovoThermal_Click" Tag="Balanced"/>
+                        <Button x:Name="LenPerfBtn" Content="Performance" Style="{StaticResource SoftButton}" Margin="4,0,0,0" Click="LenovoThermal_Click" Tag="Performance"/>
+                    </UniformGrid>
+                    <CheckBox x:Name="LenWinKeyCheck" Content="Gaming Win-Key Lock (Lenovo GameZone)" Click="LenovoToggle_Changed"/>
+                    <CheckBox x:Name="LenTouchpadCheck" Content="Lock Built-In Touchpad" Click="LenovoToggle_Changed"/>
+                    <CheckBox x:Name="LenOverdriveCheck" Content="Enable Laptop Panel Overdrive (Fast Response)" Click="LenovoToggle_Changed"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 4. Universal Silent CPU Thermal Tuner & Windows Power Plans -->
+            <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="QUIET CPU THERMAL CAP &amp; POWER PLANS (PC + LAPTOP)" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,6"/>
+                    <UniformGrid Columns="3" Margin="0,0,0,8">
+                        <Button Content="Silent Cool (80%)" Style="{StaticResource SoftButton}" Margin="0,0,4,0" Padding="5,6" FontSize="10.5" Click="CpuCapPreset_Click" Tag="80,75" ToolTip="Caps max CPU processor state for quiet fans &amp; cooler temps"/>
+                        <Button Content="Balanced (95%)" Style="{StaticResource SoftButton}" Margin="2,0,2,0" Padding="5,6" FontSize="10.5" Click="CpuCapPreset_Click" Tag="95,80"/>
+                        <Button Content="Full Boost (100%)" Style="{StaticResource SoftButton}" Margin="4,0,0,0" Padding="5,6" FontSize="10.5" Click="CpuCapPreset_Click" Tag="100,90"/>
+                    </UniformGrid>
+                    <UniformGrid Columns="3" Margin="0,0,0,8">
+                        <Button Content="Power Saver" Style="{StaticResource SoftButton}" Margin="0,0,4,0" Click="PowerPlan_Click" Tag="saver"/>
+                        <Button Content="Balanced Plan" Style="{StaticResource SoftButton}" Margin="2,0,2,0" Click="PowerPlan_Click" Tag="balanced"/>
+                        <Button Content="High Perf" Style="{StaticResource SoftButton}" Margin="4,0,0,0" Click="PowerPlan_Click" Tag="high"/>
+                    </UniformGrid>
+                    <TextBlock x:Name="LaptopStatusText" Text="" FontSize="10.5" Foreground="{DynamicResource AccentBrush}" Visibility="Collapsed" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                    <UniformGrid Columns="2">
+                        <Button Content="Lock PC" Style="{StaticResource SoftButton}" Margin="0,0,4,0" Click="InstantLock_Click"/>
+                        <Button Content="Sleep Now" Style="{StaticResource SoftButton}" Margin="4,0,0,0" Click="InstantSleep_Click"/>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- 5. Caffeine Keep-Awake -->
+            <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10">
                 <StackPanel>
                     <Grid Margin="0,0,0,10">
                         <StackPanel>
                             <TextBlock Text="CAFFEINE — KEEP PC &amp; SCREEN AWAKE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
-                            <TextBlock x:Name="CaffeineStatusText" Text="Inactive — Normal Windows sleep active" FontSize="12.5" FontWeight="SemiBold" Margin="0,3,0,0"/>
+                            <TextBlock x:Name="CaffeineStatusText" Text="Inactive — Normal Windows sleep active" FontSize="12" FontWeight="SemiBold" Margin="0,3,0,0"/>
                         </StackPanel>
                         <Button x:Name="CaffeineToggleBtn" Content="Turn ON" Style="{StaticResource AccentButton}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="14,7" Click="CaffeineToggle_Click"/>
                     </Grid>
@@ -23,7 +147,7 @@
                 </StackPanel>
             </Border>
 
-            <!-- 2. Pomodoro Focus Timer -->
+            <!-- 6. Pomodoro Focus Timer -->
             <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10">
                 <StackPanel>
                     <Grid Margin="0,0,0,8">
@@ -42,24 +166,7 @@
                 </StackPanel>
             </Border>
 
-            <!-- 3. Windows Power Plans & Quick Power -->
-            <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10">
-                <StackPanel>
-                    <TextBlock Text="WINDOWS POWER PLANS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,7"/>
-                    <UniformGrid Columns="3" Margin="0,0,0,10">
-                        <Button Content="Power Saver" Style="{StaticResource SoftButton}" Margin="0,0,4,0" Click="PowerPlan_Click" Tag="saver"/>
-                        <Button Content="Balanced" Style="{StaticResource SoftButton}" Margin="2,0,2,0" Click="PowerPlan_Click" Tag="balanced"/>
-                        <Button Content="High Perf" Style="{StaticResource SoftButton}" Margin="4,0,0,0" Click="PowerPlan_Click" Tag="high"/>
-                    </UniformGrid>
-                    <TextBlock Text="INSTANT POWER ACTIONS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,7"/>
-                    <UniformGrid Columns="2">
-                        <Button Content="Lock PC" Style="{StaticResource SoftButton}" Margin="0,0,4,0" Click="InstantLock_Click"/>
-                        <Button Content="Sleep Now" Style="{StaticResource SoftButton}" Margin="4,0,0,0" Click="InstantSleep_Click"/>
-                    </UniformGrid>
-                </StackPanel>
-            </Border>
-
-            <!-- 4. Smart Scheduled Power Timer -->
+            <!-- 7. Smart Scheduled Power Timer -->
             <Border Style="{StaticResource BentoCard}">
                 <StackPanel>
                     <TextBlock Text="SMART SHUTDOWN / RESTART TIMER" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>

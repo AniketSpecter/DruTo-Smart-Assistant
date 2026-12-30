@@ -1,8 +1,10 @@
-; Inno Setup Script for DruTo Smart Assistant v3.0.0
+; Inno Setup Script for DruTo Smart Assistant
 ; Builds a clean Windows 11 installer with UAC-free Task Scheduler boot option
 
 #define MyAppName "DruTo Smart Assistant"
-#define MyAppVersion "3.0.0"
+#ifndef MyAppVersion
+#define MyAppVersion "3.1.0"
+#endif
 #define MyAppPublisher "Aniket"
 #define MyAppURL "https://github.com/AniketSpecter/DruTo-Smart-Assistant"
 #define MyAppExeName "DruToSmartAssistant.exe"
