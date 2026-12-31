@@ -4,6 +4,16 @@ All notable changes to **DruTo Smart Assistant** (created by Aniket) are documen
 
 ---
 
+## [3.1.2] — 2026-12-31
+### Hotfix: Native Windows 11 22H2–26H2 XAML Taskbar Transparency Engine (`DruToTaskbarTap.dll`)
+- **Fixed Translucent Taskbar on Windows 11 22H2–26H2 (Verified on Build 26300):**
+  - Added our clean, MIT-licensed native C++20/WinRT XAML TAP (`native/DruToTaskbarTap/DruToTaskbarTap.cpp` → `DruToTaskbarTap.dll`), loaded via Microsoft's official `Windows.UI.Xaml.dll` `InitializeXamlDiagnosticsEx` + `IVisualTreeService3` API (the exact architecture used by TranslucentTB).
+  - Cleanly hides Windows 11's XAML `BackgroundFill` and `BackgroundStroke` elements across primary and secondary taskbars with a property-change guard so **Clear (100% Transparent)**, **Blur**, **Acrylic**, and **Opaque** styles work natively with zero separate TranslucentTB app required.
+  - Crash-proof restoration: watches DruTo's process handle inside the TAP and immediately restores stock Windows 11 taskbar opacity (`1.0`) whenever Taskbar Studio is turned off or DruTo exits.
+  - Fixed toggling the master switch ON when Desktop mode was `Normal` so it immediately activates `Clear`.
+
+---
+
 ## [3.1.1] — 2026-12-31
 ### Patch Update: Built-In Translucent Taskbar Studio, 7 Widget Styles, 16 Themes & Personalized User Greeting
 - **Fixed Floating Pill Hiding Behind the Windows 11 Taskbar:**

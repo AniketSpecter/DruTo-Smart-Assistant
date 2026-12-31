@@ -23,7 +23,7 @@ public class UpdateCheckResult
 
 public class UpdateAndPatchNotesService
 {
-    public const string CurrentVersion = "3.1.1";
+    public const string CurrentVersion = "3.1.2";
     private readonly SettingsService _settings;
     private readonly HttpClient _http;
 
@@ -31,11 +31,23 @@ public class UpdateAndPatchNotesService
     {
         _settings = settings;
         _http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("DruToSmartAssistant/3.1.1");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("DruToSmartAssistant/3.1.2");
     }
 
     public static List<PatchReleaseEntry> GetBuiltInPatchNotes() => new()
     {
+        new PatchReleaseEntry
+        {
+            Version = "v3.1.2",
+            Date = "2026-12-31",
+            Title = "Native Windows 11 22H2–26H2 XAML Taskbar Engine (True Crystal-Clear Transparency)",
+            Highlights = new()
+            {
+                "FIXED Translucent Taskbar on Windows 11 22H2 / 23H2 / 24H2 / 26H2 (Build 26300): Added our native open-source DruToTaskbarTap.dll using Microsoft's official InitializeXamlDiagnosticsEx + IVisualTreeService3 pipeline (same architecture as TranslucentTB).",
+                "Cleanly hides Windows 11's opaque XAML BackgroundFill & BackgroundStroke elements across all monitors so Crystal Clear, Soft Blur, Frosted Acrylic, and Opaque tint styles render 100% transparently without needing TranslucentTB installed.",
+                "Auto-restores Windows 11's default taskbar immediately on disable, exit, or crash via kernel process-exit monitoring, and automatically switches Desktop mode to Clear when toggling Taskbar Studio ON."
+            }
+        },
         new PatchReleaseEntry
         {
             Version = "v3.1.1",

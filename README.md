@@ -4,7 +4,7 @@
   <p><strong>A fast, open-source, all-in-one Windows 11 Fluent Glass Taskbar Weather, Internet Telemetry, Gaming Mode HUD, Universal Display Studio, Laptop Control &amp; Dynamic RGB Suite — crafted by Aniket.</strong></p>
 
   <p>
-    <a href="https://github.com/AniketSpecter/DruTo-Smart-Assistant/releases/latest"><img src="https://img.shields.io/badge/Version-3.1.1-00F0FF?style=for-the-badge" alt="Version 3.1.1" /></a>
+    <a href="https://github.com/AniketSpecter/DruTo-Smart-Assistant/releases/latest"><img src="https://img.shields.io/badge/Version-3.1.2-00F0FF?style=for-the-badge" alt="Version 3.1.2" /></a>
     <a href="https://github.com/AniketSpecter/DruTo-Smart-Assistant/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AniketSpecter/DruTo-Smart-Assistant/ci.yml?branch=main&style=for-the-badge&label=CI%20Build" alt="CI Build" /></a>
     <img src="https://img.shields.io/badge/Windows%2011-x64-0078D4?style=for-the-badge&logo=windows11" alt="Windows 11 x64" />
     <img src="https://img.shields.io/badge/.NET%208-WPF%20Native-512BD4?style=for-the-badge&logo=dotnet" alt=".NET 8 WPF Native" />

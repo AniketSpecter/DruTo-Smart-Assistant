@@ -194,7 +194,7 @@ public partial class TaskbarStudioView : UserControl
                 s.EnableTaskbarStyle = true;
                 s.TaskbarAutoThemeColor = false;
                 s.TaskbarDesktop = new() { Enabled = true, Mode = TaskbarAppearance.Clear, ColorHex = "#000000", Opacity = 0 };
-                s.TaskbarMaximized = new() { Enabled = true, Mode = TaskbarAppearance.Acrylic, ColorHex = "#0B0F1A", Opacity = 72 };
+                s.TaskbarMaximized = new() { Enabled = false, Mode = TaskbarAppearance.Acrylic, ColorHex = "#0B0F1A", Opacity = 72 };
                 s.TaskbarStartMenu = new() { Enabled = true, Mode = TaskbarAppearance.Acrylic, ColorHex = "#0B0F1A", Opacity = 85 };
                 break;
             case "Acrylic":
@@ -250,6 +250,12 @@ public partial class TaskbarStudioView : UserControl
         if (_loading || _settings == null) return;
         var s = _settings.Current;
         s.EnableTaskbarStyle = EnableTaskbarCheck.IsChecked == true;
+        if (s.EnableTaskbarStyle && s.TaskbarDesktop.Mode == TaskbarAppearance.Normal)
+        {
+            s.TaskbarDesktop.Mode = TaskbarAppearance.Clear;
+            s.TaskbarDesktop.Opacity = 0;
+            LoadStateControls();
+        }
         s.TaskbarAutoThemeColor = AutoThemeColorCheck.IsChecked == true;
         s.TaskbarAllMonitors = AllMonitorsCheck.IsChecked == true;
         s.TaskbarOverrideOtherTools = OverrideToolCheck.IsChecked == true;

@@ -299,7 +299,7 @@
                     </StackPanel>
                 </Border>
 
-                <TextBlock Text="DruTo Smart Assistant v3.1.1 • Created by Aniket • MIT Open Source"
+                <TextBlock Text="DruTo Smart Assistant v3.1.2 • Created by Aniket • MIT Open Source"
                            FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,2,0,8"/>
             </StackPanel>
         </ScrollViewer>

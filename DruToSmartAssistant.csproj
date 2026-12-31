@@ -14,9 +14,9 @@
     <Company>Aniket</Company>
     <Authors>Aniket</Authors>
     <Description>DruTo Smart Assistant — Windows 11 Fluent Taskbar Weather, Internet Telemetry, Gaming HUD, Universal Display Studio, Laptop Control &amp; Dynamic RGB Suite by Aniket</Description>
-    <Version>3.1.1</Version>
-    <AssemblyVersion>3.1.1.0</AssemblyVersion>
-    <FileVersion>3.1.1.0</FileVersion>
+    <Version>3.1.2</Version>
+    <AssemblyVersion>3.1.2.0</AssemblyVersion>
+    <FileVersion>3.1.2.0</FileVersion>
     <ApplicationIcon>Assets\Brand\druto_logo.ico</ApplicationIcon>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
@@ -38,6 +38,13 @@
 
   <ItemGroup>
     <Resource Include="Assets\**\*" Condition="Exists('Assets')" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('native\DruToTaskbarTap\bin\x64\DruToTaskbarTap.dll')">
+    <Content Include="native\DruToTaskbarTap\bin\x64\DruToTaskbarTap.dll">
+      <Link>DruToTaskbarTap.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

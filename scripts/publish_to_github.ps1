@@ -1,7 +1,7 @@
 ﻿# One-Click Public GitHub Repo + v3.0.0 Release Publisher (Uploads Setup.exe & Portable ZIP)
 param(
     [string]$RepoName = "DruTo-Smart-Assistant",
-    [string]$Tag = "v3.1.1"
+    [string]$Tag = "v3.1.2"
 )
 
 $ErrorActionPreference = "Stop"

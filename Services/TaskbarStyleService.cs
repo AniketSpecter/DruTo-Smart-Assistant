@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.IO;
+using System.IO.MemoryMappedFiles;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Media;
@@ -7,14 +9,17 @@ using AniketTools.Models;
 namespace AniketTools.Services;
 
 /// <summary>
-/// Taskbar Studio engine (built-in "TranslucentTB"): makes the Windows 10/11 taskbar Clear / Blur / Acrylic / Opaque
-/// using the same window-composition accent API Windows' own Settings uses, with per-state styles
-/// (Desktop, Maximized window, Start/Search open, Battery saver), multi-monitor support, theme-accent sync,
-/// automatic recovery after explorer.exe restarts, safe restore on exit, and conflict detection with other taskbar tools.
+/// Taskbar Studio engine (built-in TranslucentTB replacement for Windows 10 & Windows 11 22H2–26H2):
+/// 1) Loads our lightweight native XAML TAP (DruToTaskbarTap.dll) via Microsoft's official
+///    Windows.UI.Xaml.dll InitializeXamlDiagnosticsEx API to cleanly hide Windows 11's XAML
+///    BackgroundFill & BackgroundStroke elements (and auto-restore them on disable, exit, or crash).
+/// 2) Applies Clear / Blur / Acrylic / Opaque / Normal window composition across all monitors
+///    with per-state dynamic switching (Desktop, Maximized, Start/Search, Battery Saver),
+///    theme-accent sync, Explorer restart recovery, and conflict detection.
 /// </summary>
 public class TaskbarStyleService : IDisposable
 {
-    #region Native
+    #region Native Interop
 
     [StructLayout(LayoutKind.Sequential)]
     private struct ACCENT_POLICY { public int AccentState; public int AccentFlags; public uint GradientColor; public int AnimationId; }
@@ -27,6 +32,19 @@ public class TaskbarStyleService : IDisposable
     {
         public byte ACLineStatus, BatteryFlag, BatteryLifePercent, SystemStatusFlag;
         public int BatteryLifeTime, BatteryFullLifeTime;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct TapSharedState
+    {
+        public uint Version;
+        public uint HideBackground;
+        public uint HideStroke;
+        public uint HostPid;
+        public uint TapAlive;
+        public uint FoundElements;
+        public uint UnloadRequested;
+        public uint Reserved;
     }
 
     private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
@@ -47,6 +65,15 @@ public class TaskbarStyleService : IDisposable
     [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr h, int attr, out int value, int size);
     [DllImport("kernel32.dll")] private static extern bool GetSystemPowerStatus(out SYSTEM_POWER_STATUS s);
 
+    [DllImport("Windows.UI.Xaml.dll", CharSet = CharSet.Unicode)]
+    private static extern int InitializeXamlDiagnosticsEx(
+        string endPointName,
+        uint pid,
+        string wszDllXamlDiagnostics,
+        string wszTAPDllName,
+        ref Guid tapClsid,
+        string wszInitializationData);
+
     private const int GWL_EXSTYLE = -20;
     private const int WS_EX_TOOLWINDOW = 0x80;
     private const int DWMWA_CLOAKED = 14;
@@ -57,6 +84,10 @@ public class TaskbarStyleService : IDisposable
     private const int ACCENT_TRANSPARENTGRADIENT = 2;
     private const int ACCENT_BLURBEHIND = 3;
     private const int ACCENT_ACRYLICBLURBEHIND = 4;
+
+    private const string SharedMemName = @"Local\DruTo_TaskbarTap_State_v1";
+    private const string StateEventName = @"Local\DruTo_TaskbarTap_Event_v1";
+    private static readonly Guid TapClsid = new("D7A91E42-6F38-4C1B-9A25-8E31D7003112");
 
     private static readonly string[] ConflictProcessNames =
     {
@@ -79,6 +110,14 @@ public class TaskbarStyleService : IDisposable
     private readonly System.Timers.Timer _timer;
     private readonly Dictionary<IntPtr, (int State, uint Color)> _applied = new();
     private readonly object _lock = new();
+
+    private MemoryMappedFile? _tapMmf;
+    private MemoryMappedViewAccessor? _tapAccessor;
+    private EventWaitHandle? _tapEvent;
+    private uint _attachedExplorerPid;
+    private DateTime _lastTapAttempt = DateTime.MinValue;
+    private bool _lastHideXaml;
+
     private DateTime _lastForce = DateTime.MinValue;
     private DateTime _lastConflictCheck = DateTime.MinValue;
     private bool _active;
@@ -89,6 +128,7 @@ public class TaskbarStyleService : IDisposable
     public string ActiveModeName { get; private set; } = "Windows Default";
     public string? ConflictingTool { get; private set; }
     public int TaskbarCount { get; private set; }
+    public bool IsXamlTapConnected { get; private set; }
     public string StatusText { get; private set; } = "Taskbar Studio is off — Windows default taskbar.";
 
     public event Action? StatusChanged;
@@ -129,12 +169,11 @@ public class TaskbarStyleService : IDisposable
 
         if (!s.EnableTaskbarStyle)
         {
-            if (_active) RestoreAllLocked();
+            if (_active || IsXamlTapConnected) RestoreAllLocked();
             Publish("Off", "Windows Default", "Taskbar Studio is off — Windows default taskbar.");
             return;
         }
 
-        // Detect other tools fighting for the taskbar (checked every 3 s - process listing is not free)
         if ((DateTime.UtcNow - _lastConflictCheck).TotalSeconds >= 3 || force)
         {
             _lastConflictCheck = DateTime.UtcNow;
@@ -143,7 +182,7 @@ public class TaskbarStyleService : IDisposable
 
         if (ConflictingTool != null && !s.TaskbarOverrideOtherTools)
         {
-            if (_active) RestoreAllLocked();
+            if (_active || IsXamlTapConnected) RestoreAllLocked();
             Publish("Paused", "—", DescribeConflictAdvice(ConflictingTool));
             return;
         }
@@ -163,6 +202,7 @@ public class TaskbarStyleService : IDisposable
 
         string stateName = "Desktop";
         TaskbarStateStyle shownStyle = s.TaskbarDesktop;
+        bool anyStyled = false;
 
         foreach (var tray in trays)
         {
@@ -175,6 +215,7 @@ public class TaskbarStyleService : IDisposable
             else if (batterySaver && s.TaskbarBatterySaver.Enabled) { name = "Battery saver"; style = s.TaskbarBatterySaver; }
 
             if (tray == trays[0]) { stateName = name; shownStyle = style; }
+            if (style.Mode != TaskbarAppearance.Normal) anyStyled = true;
 
             var (accent, color) = BuildAccent(style, s);
             if (forceNow || !_applied.TryGetValue(tray, out var prev) || prev.State != accent || prev.Color != color)
@@ -184,14 +225,135 @@ public class TaskbarStyleService : IDisposable
             }
         }
 
-        // forget closed taskbars
+        // Attach & update our native Windows 11 XAML TAP so Windows 11's BackgroundFill/Stroke never blocks Clear/Blur/Acrylic!
+        EnsureXamlTapAndSyncLocked(trays[0], hideXamlBackground: anyStyled);
+
         foreach (var dead in _applied.Keys.Where(k => !trays.Contains(k)).ToList()) _applied.Remove(dead);
 
         _active = true;
         TaskbarCount = trays.Count;
+        string engineTag = IsXamlTapConnected ? "Win11 XAML Engine" : "Win32 Composition";
         string tool = ConflictingTool != null ? $" • taking over from {ConflictingTool}" : "";
-        Publish(stateName, shownStyle.Mode.ToString(), $"Active — {stateName} style: {shownStyle.Mode} on {trays.Count} taskbar(s){tool}.");
+        Publish(stateName, shownStyle.Mode.ToString(), $"Active ({engineTag}) — {stateName}: {shownStyle.Mode} on {trays.Count} taskbar(s){tool}.");
     }
+
+    #region Native Windows 11 XAML TAP Host (DruToTaskbarTap.dll)
+
+    private static string? FindTapDllPath()
+    {
+        string baseDir = AppContext.BaseDirectory;
+        string[] candidates =
+        {
+            Path.Combine(baseDir, "DruToTaskbarTap.dll"),
+            Path.Combine(baseDir, "native", "DruToTaskbarTap", "bin", "x64", "DruToTaskbarTap.dll")
+        };
+        return candidates.FirstOrDefault(File.Exists);
+    }
+
+    private void EnsureSharedMemLocked()
+    {
+        if (_tapMmf == null)
+            _tapMmf = MemoryMappedFile.CreateOrOpen(SharedMemName, 64);
+        if (_tapAccessor == null)
+            _tapAccessor = _tapMmf.CreateViewAccessor(0, 64);
+        if (_tapEvent == null)
+            _tapEvent = new EventWaitHandle(false, EventResetMode.AutoReset, StateEventName);
+    }
+
+    private void EnsureXamlTapAndSyncLocked(IntPtr mainTray, bool hideXamlBackground)
+    {
+        try
+        {
+            GetWindowThreadProcessId(mainTray, out uint explorerPid);
+            if (explorerPid <= 4) return;
+
+            EnsureSharedMemLocked();
+
+            // Check if TAP is already alive for this explorer.exe instance
+            _tapAccessor!.Read(0, out TapSharedState st);
+            bool aliveForCurrentExplorer = st.TapAlive == 1 && _attachedExplorerPid == explorerPid;
+
+            if (!aliveForCurrentExplorer && (DateTime.UtcNow - _lastTapAttempt).TotalSeconds >= 5)
+            {
+                _lastTapAttempt = DateTime.UtcNow;
+                string? dllPath = FindTapDllPath();
+                if (!string.IsNullOrEmpty(dllPath))
+                {
+                    st = new TapSharedState
+                    {
+                        Version = 1,
+                        HideBackground = hideXamlBackground ? 1u : 0u,
+                        HideStroke = hideXamlBackground ? 1u : 0u,
+                        HostPid = (uint)Environment.ProcessId,
+                        TapAlive = 0,
+                        FoundElements = 0,
+                        UnloadRequested = 0
+                    };
+                    _tapAccessor.Write(0, ref st);
+
+                    Guid clsid = TapClsid;
+                    for (int i = 1; i <= 15; i++)
+                    {
+                        int hr = InitializeXamlDiagnosticsEx($"VisualDiagConnection{i}", explorerPid, "", dllPath, ref clsid, "");
+                        if (hr == 0)
+                        {
+                            _attachedExplorerPid = explorerPid;
+                            _lastHideXaml = hideXamlBackground;
+                            break;
+                        }
+                    }
+
+                    // Read back alive status briefly
+                    _tapAccessor.Read(0, out st);
+                    aliveForCurrentExplorer = st.TapAlive == 1 || _attachedExplorerPid == explorerPid;
+                }
+            }
+
+            IsXamlTapConnected = aliveForCurrentExplorer;
+
+            if (aliveForCurrentExplorer && (_lastHideXaml != hideXamlBackground || st.HideBackground != (hideXamlBackground ? 1u : 0u)))
+            {
+                st.Version = 1;
+                st.HideBackground = hideXamlBackground ? 1u : 0u;
+                st.HideStroke = hideXamlBackground ? 1u : 0u;
+                st.HostPid = (uint)Environment.ProcessId;
+                st.UnloadRequested = 0;
+                _tapAccessor.Write(0, ref st);
+                _tapEvent?.Set();
+                _lastHideXaml = hideXamlBackground;
+            }
+        }
+        catch
+        {
+            IsXamlTapConnected = false;
+        }
+    }
+
+    private void SignalTapRestoreLocked(bool unload)
+    {
+        try
+        {
+            if (_tapAccessor != null)
+            {
+                _tapAccessor.Read(0, out TapSharedState st);
+                st.HideBackground = 0;
+                st.HideStroke = 0;
+                st.UnloadRequested = unload ? 1u : 0u;
+                _tapAccessor.Write(0, ref st);
+                _tapEvent?.Set();
+                _lastHideXaml = false;
+            }
+        }
+        catch { }
+
+        if (unload)
+        {
+            IsXamlTapConnected = false;
+            _attachedExplorerPid = 0;
+        }
+    }
+
+    #endregion
 
     private void Publish(string state, string mode, string status)
     {
@@ -205,7 +367,7 @@ public class TaskbarStyleService : IDisposable
         }
     }
 
-    #region Style → accent
+    #region Style → Accent
 
     private static (int Accent, uint AbgrColor) BuildAccent(TaskbarStateStyle style, AppSettings s)
     {
@@ -242,7 +404,7 @@ public class TaskbarStyleService : IDisposable
 
     #endregion
 
-    #region State detection
+    #region State Detection
 
     private static List<IntPtr> GetTrayWindows(bool allMonitors)
     {
@@ -302,10 +464,11 @@ public class TaskbarStyleService : IDisposable
 
     #endregion
 
-    #region Restore
+    #region Restore & Cleanup
 
-    private void RestoreAllLocked()
+    private void RestoreAllLocked(bool unloadTap = false)
     {
+        SignalTapRestoreLocked(unloadTap);
         var targets = GetTrayWindows(true);
         foreach (var t in targets) ApplyAccent(t, ACCENT_DISABLED, 0);
         _applied.Clear();
@@ -315,14 +478,18 @@ public class TaskbarStyleService : IDisposable
 
     public void RestoreNow()
     {
-        lock (_lock) { if (_active) RestoreAllLocked(); }
+        lock (_lock) { RestoreAllLocked(unloadTap: false); }
     }
 
     public void Dispose()
     {
         _timer.Stop();
         _timer.Dispose();
-        try { lock (_lock) { if (_active) RestoreAllLocked(); } } catch { }
+        try { lock (_lock) { RestoreAllLocked(unloadTap: true); } } catch { }
+        try { Thread.Sleep(150); } catch { }
+        try { _tapAccessor?.Dispose(); } catch { }
+        try { _tapMmf?.Dispose(); } catch { }
+        try { _tapEvent?.Dispose(); } catch { }
     }
 
     #endregion

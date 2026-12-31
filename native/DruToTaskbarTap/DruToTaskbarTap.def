@@ -1,0 +1,4 @@
+LIBRARY DruToTaskbarTap
+EXPORTS
+    DllGetClassObject PRIVATE
+    DllCanUnloadNow PRIVATE

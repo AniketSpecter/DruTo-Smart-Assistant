@@ -1,11 +1,14 @@
 # Build & Package DruTo Smart Assistant (ReadyToRun Binary + Setup.exe + Portable ZIP)
 param(
-    [string]$Version = "3.1.1"
+    [string]$Version = "3.1.2"
 )
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
+
+Write-Host "=== 0. Compiling Native Windows 11 XAML Taskbar TAP (DruToTaskbarTap.dll) ===" -ForegroundColor Cyan
+powershell -ExecutionPolicy Bypass -File .\scripts\build_tap.ps1
 
 Write-Host "=== 1. Publishing DruTo Smart Assistant v$Version (win-x64 ReadyToRun) ===" -ForegroundColor Cyan
 Remove-Item -Recurse -Force ".\publish\win-x64" -ErrorAction SilentlyContinue
