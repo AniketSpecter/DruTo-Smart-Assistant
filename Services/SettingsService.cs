@@ -63,6 +63,9 @@ public class SettingsService
                 var loaded = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions);
                 if (loaded != null)
                 {
+                    // Auto-upgrade legacy hardcoded v3.0 default greeting so every user sees their own account/PC name!
+                    if (string.Equals(loaded.CompanionGreeting?.Trim(), "Welcome back, Aniket!", StringComparison.OrdinalIgnoreCase))
+                        loaded.CompanionGreeting = "Welcome back, {name}!";
                     loaded.BootMode = DetectActiveBootMode();
                     loaded.StartWithWindows = loaded.BootMode != BootStartupMode.Off;
                     return loaded;

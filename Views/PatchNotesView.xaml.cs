@@ -19,7 +19,7 @@ public partial class PatchNotesView : UserControl
         InitializeComponent();
 
         CurrentVerText.Text = $"v{UpdateAndPatchNotesService.CurrentVersion}";
-        BrandLogoImg.Source = ThemeService.LoadBrandLogo(128);
+        BrandLogoImg.Source = ThemeService.LoadBrandLogo(128, settings.Current.BrandLogoStyle, settings.Current);
         RenderPatchNotes();
     }
 

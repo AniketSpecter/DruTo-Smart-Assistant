@@ -57,6 +57,7 @@ public partial class HomeView : UserControl
         _power.StateChanged += () => Dispatcher.Invoke(UpdateQuickStates);
         _brightness.DisplaysUpdated += () => Dispatcher.Invoke(SyncHomeDisplayCard);
         _settings.SettingsChanged += _ => Dispatcher.Invoke(RefreshThemeAndCompanion);
+        UserIdentityService.Detected += () => Dispatcher.Invoke(RefreshThemeAndCompanion);
 
         _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _clockTimer.Tick += (_, _) => UpdateClock();
@@ -124,13 +125,17 @@ public partial class HomeView : UserControl
         var now = DateTime.Now;
         LiveClockText.Text = now.ToString("HH:mm");
         LiveDateText.Text = $"{now:dddd, MMM dd} • All Systems Nominal";
+        if (_settings != null)
+            GreetingText.Text = UserIdentityService.BuildGreeting(_settings.Current, now);
     }
 
     public void RefreshThemeAndCompanion()
     {
         var s = _settings.Current;
         ThemeTagText.Text = ThemeService.GetThemeDisplayTag(s.Theme);
-        GreetingText.Text = string.IsNullOrWhiteSpace(s.CompanionGreeting) ? "Welcome back, Aniket!" : s.CompanionGreeting;
+        GreetingText.Text = UserIdentityService.BuildGreeting(s, DateTime.Now);
+        string resolvedName = UserIdentityService.ResolveName(s);
+        AvatarFallbackText.Text = !string.IsNullOrWhiteSpace(resolvedName) ? resolvedName[0].ToString().ToUpperInvariant() : "D";
 
         var img = ThemeService.LoadAvatarImage(s);
         if (img != null && s.ShowAvatar)

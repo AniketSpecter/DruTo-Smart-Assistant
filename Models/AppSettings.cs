@@ -31,7 +31,63 @@ public enum ThemePreset
     CarRacing,
     SunsetSynthwave,
     EmeraldMatrix,
-    Amoled
+    Amoled,
+    NordFrost,
+    Dracula,
+    OceanAqua,
+    RoseGold,
+    MonoSlate,
+    Custom
+}
+
+public enum GreetingNameMode
+{
+    Auto,            // Microsoft/Windows account first name -> e-mail prefix -> username -> PC name
+    FullAccountName, // Full Windows / Microsoft account display name
+    PcName,          // Computer name
+    CustomName       // User typed name
+}
+
+public enum TaskbarAppearance
+{
+    Normal,
+    Clear,
+    Blur,
+    Acrylic,
+    Opaque
+}
+
+public enum PillPlacement
+{
+    OnTaskbar,
+    AboveTaskbar
+}
+
+public enum PillVisualStyle
+{
+    FluentGlass,
+    DynamicIsland,
+    BorderlessClear,
+    CyberNeon,
+    AccentGradient,
+    FrostedLight,
+    MinimalChip
+}
+
+public enum LogoStyle
+{
+    Original,
+    AccentTinted,
+    White,
+    Hidden
+}
+
+public class TaskbarStateStyle
+{
+    public bool Enabled { get; set; } = true;
+    public TaskbarAppearance Mode { get; set; } = TaskbarAppearance.Clear;
+    public string ColorHex { get; set; } = "#000000";
+    public int Opacity { get; set; } = 0; // 0-100 (tint strength / opacity)
 }
 
 public enum BootStartupMode
@@ -180,7 +236,27 @@ public class AppSettings
     public bool ShowAvatar { get; set; } = true;
     public AvatarStyle Avatar { get; set; } = AvatarStyle.AutoByTheme;
     public string CustomAvatarPath { get; set; } = "";
-    public string CompanionGreeting { get; set; } = "Welcome back, Aniket!";
+    public string CompanionGreeting { get; set; } = "Welcome back, {name}!";
+    public GreetingNameMode GreetingName { get; set; } = GreetingNameMode.Auto;
+    public string CustomDisplayName { get; set; } = "";
+    public LogoStyle BrandLogoStyle { get; set; } = LogoStyle.Original;
+
+    // Custom Theme Builder
+    public string CustomThemeBgHex { get; set; } = "#10131C";
+    public string CustomThemeAccentHex { get; set; } = "#4F8CFF";
+    public string CustomThemeAccent2Hex { get; set; } = "#C084FC";
+
+    // Taskbar Studio (translucent taskbar) + pill placement
+    public bool EnableTaskbarStyle { get; set; } = false;
+    public bool TaskbarAutoThemeColor { get; set; } = false;
+    public bool TaskbarAllMonitors { get; set; } = true;
+    public bool TaskbarOverrideOtherTools { get; set; } = false;
+    public TaskbarStateStyle TaskbarDesktop { get; set; } = new() { Mode = TaskbarAppearance.Clear, ColorHex = "#000000", Opacity = 0 };
+    public TaskbarStateStyle TaskbarMaximized { get; set; } = new() { Enabled = true, Mode = TaskbarAppearance.Acrylic, ColorHex = "#0B0F1A", Opacity = 70 };
+    public TaskbarStateStyle TaskbarStartMenu { get; set; } = new() { Enabled = true, Mode = TaskbarAppearance.Acrylic, ColorHex = "#0B0F1A", Opacity = 85 };
+    public TaskbarStateStyle TaskbarBatterySaver { get; set; } = new() { Enabled = false, Mode = TaskbarAppearance.Opaque, ColorHex = "#1A1205", Opacity = 100 };
+    public PillPlacement PillPlacementMode { get; set; } = PillPlacement.OnTaskbar;
+    public PillVisualStyle PillStyle { get; set; } = PillVisualStyle.FluentGlass;
 
     // Built-in Ambient Music & UI SFX
     public bool EnableAmbientMusic { get; set; } = false;
@@ -260,6 +336,7 @@ public class AppSettings
     public bool EnableGamingModule { get; set; } = true;
     public bool EnableRgbModule { get; set; } = true;
     public bool EnableDisplayModule { get; set; } = true;
+    public bool EnableTaskbarModule { get; set; } = true;
 
     // RGB Studio & OpenRGB SDK Settings
     public string OpenRgbHost { get; set; } = "127.0.0.1";
@@ -321,7 +398,7 @@ public class AppSettings
     public string ScratchpadText { get; set; } = "Quick Notes — auto-saved locally.\n• Type ideas, links, or reminders here!";
     public List<SnippetItem> PinnedSnippets { get; set; } = new()
     {
-        new SnippetItem { Title = "Email Sign-off", Content = "Best regards,\nAniket" }
+        new SnippetItem { Title = "Email Sign-off", Content = "Best regards,\n" + Services.UserIdentityService.GetQuickFriendlyName() }
     };
     public List<PickedColorInfo> RecentColors { get; set; } = new();
     public List<string> WorldClockZones { get; set; } = new()

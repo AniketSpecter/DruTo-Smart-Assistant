@@ -27,6 +27,7 @@ public partial class FlyoutHubWindow : Window
     private readonly MediaControlService _media;
     private readonly SoundAndMusicService _music;
     private readonly MonitorBrightnessService _brightness;
+    private readonly TaskbarStyleService _taskbar;
     private readonly ClipboardService _clipboard;
     private readonly UtilityService _utility;
     private readonly UpdateAndPatchNotesService _updates;
@@ -42,6 +43,7 @@ public partial class FlyoutHubWindow : Window
     private GamingView? _gamingView;
     private RgbStudioView? _rgbView;
     private DisplayStudioView? _displayView;
+    private TaskbarStudioView? _taskbarView;
     private AudioView? _audioView;
     private ShelfView? _shelfView;
     private ClipboardView? _clipboardView;
@@ -70,6 +72,7 @@ public partial class FlyoutHubWindow : Window
         MediaControlService media,
         SoundAndMusicService music,
         MonitorBrightnessService brightness,
+        TaskbarStyleService taskbar,
         ClipboardService clipboard,
         UtilityService utility,
         UpdateAndPatchNotesService updates,
@@ -93,6 +96,7 @@ public partial class FlyoutHubWindow : Window
         _media = media;
         _music = music;
         _brightness = brightness;
+        _taskbar = taskbar;
         _clipboard = clipboard;
         _utility = utility;
         _updates = updates;
@@ -105,7 +109,7 @@ public partial class FlyoutHubWindow : Window
         // Only construct HomeView at startup — all other tabs load lazily on first click!
         _homeView = new HomeView(settings, weather, monitor, power, audio, music, brightness, SelectTab, launchOcr, launchColor, popOutShelf);
         ModuleHost.Content = _homeView;
-        RailBrandLogo.Source = ThemeService.LoadBrandLogo(96);
+        RefreshBrandLogo();
 
         Loaded += (_, _) =>
         {
@@ -142,13 +146,25 @@ public partial class FlyoutHubWindow : Window
     public void ApplyBackdrop()
     {
         var s = _settings.Current;
-        Win32Helper.ApplyWindows11Corners(this, !ThemeService.IsLightTheme(s.Theme));
-        var tint = ThemeService.GetAcrylicTintColor(s.Theme);
+        Win32Helper.ApplyWindows11Corners(this, !ThemeService.IsLightTheme(s.Theme, s));
+        var tint = ThemeService.GetAcrylicTintColor(s.Theme, s);
         Win32Helper.SetAcrylicBlur(this, s.EnableAcrylicBlur, tint, 155);
         if (s.EnableAcrylicBlur)
             Win32Helper.ApplyRoundedWindowRegion(this, 18);
         else
             Win32Helper.ClearWindowRegion(this);
+    }
+
+    private void RefreshBrandLogo()
+    {
+        var s = _settings.Current;
+        if (s.BrandLogoStyle == LogoStyle.Hidden)
+        {
+            RailBrandLogoBorder.Visibility = Visibility.Collapsed;
+            return;
+        }
+        RailBrandLogoBorder.Visibility = Visibility.Visible;
+        RailBrandLogo.Source = ThemeService.LoadBrandLogo(96, s.BrandLogoStyle, s);
     }
 
     private void UpdateHeaderModeButtons()
@@ -166,6 +182,7 @@ public partial class FlyoutHubWindow : Window
         var s = _settings.Current;
         bool musicOn = s.EnableAmbientMusic && s.MusicTrack != MusicTrackPreset.Off;
         HeaderMusicBtn.Style = (Style)FindResource(musicOn ? "HeaderAccentIconButton" : "HeaderIconButton");
+        RefreshBrandLogo();
     }
 
     public void ApplyModuleVisibility()
@@ -177,6 +194,7 @@ public partial class FlyoutHubWindow : Window
         TabGaming.Visibility = s.EnableGamingModule ? Visibility.Visible : Visibility.Collapsed;
         TabRgb.Visibility = s.EnableRgbModule ? Visibility.Visible : Visibility.Collapsed;
         TabDisplay.Visibility = s.EnableDisplayModule ? Visibility.Visible : Visibility.Collapsed;
+        TabTaskbar.Visibility = s.EnableTaskbarModule ? Visibility.Visible : Visibility.Collapsed;
         TabAudio.Visibility = s.EnableAudioModule ? Visibility.Visible : Visibility.Collapsed;
         TabShelf.Visibility = s.EnableShelfModule ? Visibility.Visible : Visibility.Collapsed;
         TabClipboard.Visibility = s.EnableClipboardModule ? Visibility.Visible : Visibility.Collapsed;
@@ -228,6 +246,7 @@ public partial class FlyoutHubWindow : Window
             "Gaming" => TabGaming,
             "RGB" => TabRgb,
             "Display" => TabDisplay,
+            "Taskbar" => TabTaskbar,
             "Audio" => TabAudio,
             "Shelf" => TabShelf,
             "Clipboard" => TabClipboard,
@@ -266,6 +285,7 @@ public partial class FlyoutHubWindow : Window
             "Gaming" => (_gamingView ??= new GamingView(_gaming, _settings, _music), "Gaming Mode & Telemetry HUD", "Normal / Gaming Switch, RTX GPU, CPU Temp, Live FPS, Crosshair & Boosters"),
             "RGB" => (_rgbView ??= new RgbStudioView(_rgb, _rgbProfiles, _rgbHttpBridge, _rgbReactive, _settings, _music), "RGB Studio & Hardware Sync", "Dynamic Hardware Avatars, USB Reactive Modes, Safety Guard & n8n API"),
             "Display" => (_displayView ??= new DisplayStudioView(_brightness, _settings, _music), "Universal Display Studio", "LG UltraGear, Sony, Creo & Multi-Monitor DDC/CI, Eye-Care, Hz & VCP Lab"),
+            "Taskbar" => (_taskbarView ??= new TaskbarStudioView(_taskbar, _settings, _music), "Taskbar Studio & Widget Styles", "Translucent Taskbar (Clear/Blur/Acrylic/Opaque), Per-State Styles & 7 Widget Themes"),
             "Audio" => (_audioView ??= new AudioView(_audio, _media, _music, _settings), "Audio Mixer & Ambient Soundtrack", "Windows Now Playing, Built-in Music, Output Switcher & Per-App Volume"),
             "Shelf" => (_shelfView ??= new ShelfView(_shelf, _popOutShelf), "File Drop Shelf", "Temporary Drag-and-Drop Parking Lot + 1-Click Zip"),
             "Clipboard" => (_clipboardView ??= new ClipboardView(_clipboard, _settings), "Clipboard & Snippets", "Searchable History, Plain-Text Strip & Pinned Templates"),
@@ -284,6 +304,7 @@ public partial class FlyoutHubWindow : Window
         if (tag == "Gaming") _gamingView?.LoadSettingsToUi();
         if (tag == "RGB") _rgbView?.RefreshView();
         if (tag == "Display") _displayView?.RefreshView();
+        if (tag == "Taskbar") _taskbarView?.RefreshView();
         if (tag == "Settings") _settingsView?.LoadFromSettings();
     }
 

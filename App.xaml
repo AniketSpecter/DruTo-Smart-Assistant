@@ -186,8 +186,8 @@
         <!-- Left Navigation Rail Button -->
         <Style x:Key="RailNavButton" TargetType="RadioButton">
             <Setter Property="Width" Value="44"/>
-            <Setter Property="Height" Value="37"/>
-            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="Margin" Value="0,1.5"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
             <Setter Property="Background" Value="Transparent"/>

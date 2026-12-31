@@ -332,6 +332,73 @@ public static class Win32Helper
         SetWindowPos(handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
     }
 
+    // ===== Taskbar geometry & z-order helpers (pill placement fix) =====
+    public enum TaskbarEdge { Left = 0, Top = 1, Right = 2, Bottom = 3 }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct APPBARDATA
+    {
+        public uint cbSize;
+        public IntPtr hWnd;
+        public uint uCallbackMessage;
+        public uint uEdge;
+        public RECT rc;
+        public int lParam;
+    }
+
+    [DllImport("shell32.dll")]
+    private static extern UIntPtr SHAppBarMessage(uint dwMessage, ref APPBARDATA pData);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr FindWindow(string? lpClassName, string? lpWindowName);
+
+    private delegate void WinEventDelegate(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint dwEventThread, uint dwmsEventTime);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr SetWinEventHook(uint eventMin, uint eventMax, IntPtr hmodWinEventProc, WinEventDelegate lpfnWinEventProc, uint idProcess, uint idThread, uint dwFlags);
+
+    [DllImport("user32.dll")]
+    private static extern bool UnhookWinEvent(IntPtr hWinEventHook);
+
+    private const uint EVENT_SYSTEM_FOREGROUND = 0x0003;
+    private const uint WINEVENT_OUTOFCONTEXT = 0x0000;
+
+    /// <summary>Real taskbar rectangle (physical pixels), docked edge and auto-hide state.</summary>
+    public static (RECT Rect, TaskbarEdge Edge, bool AutoHide) GetTaskbarInfo()
+    {
+        try
+        {
+            var abd = new APPBARDATA { cbSize = (uint)Marshal.SizeOf<APPBARDATA>() };
+            bool autoHide = ((uint)SHAppBarMessage(4 /*ABM_GETSTATE*/, ref abd).ToUInt64() & 1) != 0;
+            if (SHAppBarMessage(5 /*ABM_GETTASKBARPOS*/, ref abd) != UIntPtr.Zero)
+                return (abd.rc, (TaskbarEdge)abd.uEdge, autoHide);
+
+            IntPtr tray = FindWindow("Shell_TrayWnd", null);
+            if (tray != IntPtr.Zero && GetWindowRect(tray, out var r))
+                return (r, TaskbarEdge.Bottom, autoHide);
+        }
+        catch { }
+        return (default, TaskbarEdge.Bottom, false);
+    }
+
+    /// <summary>Fires whenever ANY window becomes foreground (e.g. taskbar/Start steals focus) so we can re-raise topmost windows instantly.</summary>
+    public sealed class ForegroundWatcher : IDisposable
+    {
+        private readonly WinEventDelegate _proc; // keep delegate alive
+        private IntPtr _hook;
+
+        public ForegroundWatcher(Action onForegroundChanged)
+        {
+            _proc = (_, _, _, _, _, _, _) => { try { onForegroundChanged(); } catch { } };
+            _hook = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, IntPtr.Zero, _proc, 0, 0, WINEVENT_OUTOFCONTEXT);
+        }
+
+        public void Dispose()
+        {
+            if (_hook != IntPtr.Zero) { UnhookWinEvent(_hook); _hook = IntPtr.Zero; }
+        }
+    }
+
     public static int TrimSystemRam()
     {
         int trimmed = 0;

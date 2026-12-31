@@ -17,15 +17,45 @@
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
             <StackPanel x:Name="SectionsPanel">
                 <!-- 1. Themes & Visual Style -->
-                <Border x:Name="SecTheme" Tag="theme appearance accent color blur glow animation opacity cyberpunk anime racing synthwave matrix light dark amoled" Style="{StaticResource BentoCard}" Margin="0,0,0,10">
+                <Border x:Name="SecTheme" Tag="theme appearance accent color blur glow animation opacity cyberpunk anime racing synthwave matrix light dark amoled nord dracula ocean rose mono custom logo" Style="{StaticResource BentoCard}" Margin="0,0,0,10">
                     <StackPanel>
-                        <TextBlock Text="THEME STUDIO (10 THEMES)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
-                        <WrapPanel x:Name="ThemeButtonsPanel" Margin="0,0,0,10"/>
+                        <TextBlock Text="THEME STUDIO (16 THEMES + CUSTOM BUILDER)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
+                        <WrapPanel x:Name="ThemeButtonsPanel" Margin="0,0,0,8"/>
+
+                        <!-- Custom Theme Color Builder -->
+                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="9" Padding="9,7" Margin="0,0,0,9">
+                            <StackPanel>
+                                <TextBlock Text="CUSTOM THEME PALETTE (ANY HEX COLOR)" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="6"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="6"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="6"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="CustomBgHexBox" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" FontSize="11" Padding="7,5" ToolTip="Background Hex (e.g. #10131C or #F5F7FA)"/>
+                                    <TextBox x:Name="CustomAccHexBox" Grid.Column="2" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" FontSize="11" Padding="7,5" ToolTip="Primary Accent Hex (e.g. #4F8CFF)"/>
+                                    <TextBox x:Name="CustomAcc2HexBox" Grid.Column="4" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" FontSize="11" Padding="7,5" ToolTip="Secondary Accent Hex (e.g. #C084FC)"/>
+                                    <Button Grid.Column="6" Content="Apply" Style="{StaticResource AccentButton}" Padding="10,5" FontSize="11" Click="ApplyCustomTheme_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
 
                         <CheckBox x:Name="UseThemeAccentCheck" Content="Auto-match Accent Color to Theme" Click="AnyCheck_Changed"/>
 
                         <TextBlock Text="Custom Accent Swatch" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,6"/>
-                        <WrapPanel x:Name="AccentSwatchesPanel" Margin="0,0,0,10"/>
+                        <WrapPanel x:Name="AccentSwatchesPanel" Margin="0,0,0,8"/>
+
+                        <TextBlock Text="Brand Logo Style (Fixes Dark/Light Theme Contrast)" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,4"/>
+                        <ComboBox x:Name="LogoStyleCombo" Margin="0,0,0,8" SelectionChanged="AnySetting_Changed">
+                            <ComboBoxItem Content="Original Full-Color DruTo Emblem" Tag="Original"/>
+                            <ComboBoxItem Content="Accent-Tinted (Matches Active Theme)" Tag="AccentTinted"/>
+                            <ComboBoxItem Content="Crisp Monochrome (Auto Light/Dark)" Tag="White"/>
+                            <ComboBoxItem Content="Hidden (Minimal Rail)" Tag="Hidden"/>
+                        </ComboBox>
 
                         <CheckBox x:Name="AcrylicBlurCheck" Content="Windows 11 Frosted Acrylic Glass Blur" Click="AnyCheck_Changed"/>
                         <CheckBox x:Name="GlowEffectsCheck" Content="Neon Avatar &amp; Accent Glow Effects" Click="AnyCheck_Changed"/>
@@ -76,10 +106,10 @@
                     </StackPanel>
                 </Border>
 
-                <!-- 3. Companion Avatar & Greeting -->
-                <Border x:Name="SecAvatar" Tag="avatar companion greeting anime cyberpunk racing image" Style="{StaticResource BentoCard}" Margin="0,0,0,10">
+                <!-- 3. Companion Avatar & Personalized User Greeting -->
+                <Border x:Name="SecAvatar" Tag="avatar companion greeting user name pc microsoft account anime cyberpunk racing image" Style="{StaticResource BentoCard}" Margin="0,0,0,10">
                     <StackPanel>
-                        <TextBlock Text="COMPANION AVATAR &amp; GREETING" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,6"/>
+                        <TextBlock Text="COMPANION AVATAR &amp; USER GREETING" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,6"/>
                         <CheckBox x:Name="ShowAvatarCheck" Content="Show Companion Avatar on Home Dashboard" Click="AnyCheck_Changed"/>
                         <Grid Margin="0,6,0,8">
                             <Grid.ColumnDefinitions>
@@ -96,7 +126,30 @@
                             </ComboBox>
                             <Button Grid.Column="1" Content="Browse…" Style="{StaticResource SoftButton}" Margin="6,0,0,0" Click="BrowseAvatar_Click"/>
                         </Grid>
-                        <TextBlock Text="Dashboard Greeting Text" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+
+                        <TextBlock x:Name="DetectedIdentityText" Text="Detected Account &amp; PC Name…" FontSize="10" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,5" TextWrapping="Wrap"/>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Greeting Name Source" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,3"/>
+                                <ComboBox x:Name="GreetingNameModeCombo" SelectionChanged="AnySetting_Changed">
+                                    <ComboBoxItem Content="Auto (Account / Email / PC)" Tag="Auto"/>
+                                    <ComboBoxItem Content="Full Account Name" Tag="FullAccountName"/>
+                                    <ComboBoxItem Content="PC Computer Name" Tag="PcName"/>
+                                    <ComboBoxItem Content="Custom Name" Tag="CustomName"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Custom Name (Optional)" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,3"/>
+                                <TextBox x:Name="CustomNameBox" Style="{StaticResource ModernTextBox}" LostFocus="Threshold_LostFocus"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Greeting Template (tokens: {name}, {pc}, {user}, {timeofday})" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                         <TextBox x:Name="GreetingBox" Style="{StaticResource ModernTextBox}" LostFocus="Threshold_LostFocus"/>
                     </StackPanel>
                 </Border>
@@ -126,6 +179,21 @@
                         <CheckBox x:Name="LockPillCheck" Content="Lock Pill Position (disable dragging)" Click="AnyCheck_Changed"/>
                         <CheckBox x:Name="PillScrollVolCheck" Content="Scroll Mouse Wheel over Pill to Adjust Master Volume" Click="AnyCheck_Changed"/>
                         <CheckBox x:Name="PillAutoHideFsCheck" Content="Auto-Hide Pill during Fullscreen Videos &amp; Games" Click="AnyCheck_Changed"/>
+                        <TextBlock Text="Floating Widget Visual Style (7 Styles)" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,3"/>
+                        <ComboBox x:Name="PillStyleCombo" Margin="0,0,0,6" SelectionChanged="AnySetting_Changed">
+                            <ComboBoxItem Content="Fluent Glass (Rounded Translucent Pill)" Tag="FluentGlass"/>
+                            <ComboBoxItem Content="Dynamic Island (Pitch-Black Capsule + Neon Rim)" Tag="DynamicIsland"/>
+                            <ComboBoxItem Content="Borderless Clear (Blends Directly Into Translucent Taskbar)" Tag="BorderlessClear"/>
+                            <ComboBoxItem Content="Cyber Neon HUD (Sharp Sci-Fi Gradient Border)" Tag="CyberNeon"/>
+                            <ComboBoxItem Content="Accent Gradient (Theme-Matched Frosted Glow)" Tag="AccentGradient"/>
+                            <ComboBoxItem Content="Frosted Light (Bright Pearl Glass Pill)" Tag="FrostedLight"/>
+                            <ComboBoxItem Content="Minimal Chip (Ultra-Compact Slim Bar)" Tag="MinimalChip"/>
+                        </ComboBox>
+                        <TextBlock Text="Taskbar Pill Placement (Fixes Hiding Behind Taskbar)" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,3"/>
+                        <ComboBox x:Name="PillPlacementCombo" Margin="0,0,0,6" SelectionChanged="AnySetting_Changed">
+                            <ComboBoxItem Content="On Taskbar (Instant Focus Re-Raise)" Tag="OnTaskbar"/>
+                            <ComboBoxItem Content="Above Taskbar (Floats Just Over Bar — Never Hidden)" Tag="AboveTaskbar"/>
+                        </ComboBox>
                         <Grid Margin="0,6,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -217,6 +285,7 @@
                         <CheckBox x:Name="ModGaming" Content="Gaming Mode, FPS/GPU/CPU HUD &amp; Crosshair" Click="AnyCheck_Changed"/>
                         <CheckBox x:Name="ModRgb" Content="RGB Studio (Integrated OpenRGB Engine &amp; n8n API)" Click="AnyCheck_Changed"/>
                         <CheckBox x:Name="ModDisplay" Content="Display Studio (LG/Sony/Creo Multi-Monitor DDC/CI &amp; Eye-Care)" Click="AnyCheck_Changed"/>
+                        <CheckBox x:Name="ModTaskbar" Content="Taskbar Studio (Built-In Translucent Taskbar &amp; Pill)" Click="AnyCheck_Changed"/>
                         <CheckBox x:Name="ModAudio" Content="Audio Mixer &amp; Now Playing" Click="AnyCheck_Changed"/>
                         <CheckBox x:Name="ModShelf" Content="File Drop Shelf" Click="AnyCheck_Changed"/>
                         <CheckBox x:Name="ModClipboard" Content="Clipboard &amp; Snippets" Click="AnyCheck_Changed"/>
@@ -230,7 +299,7 @@
                     </StackPanel>
                 </Border>
 
-                <TextBlock Text="DruTo Smart Assistant v3.1.0 • Created by Aniket • MIT Open Source"
+                <TextBlock Text="DruTo Smart Assistant v3.1.1 • Created by Aniket • MIT Open Source"
                            FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,2,0,8"/>
             </StackPanel>
         </ScrollViewer>

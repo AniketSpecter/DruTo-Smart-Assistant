@@ -22,9 +22,9 @@ All settings are stored locally in:
 
 ---
 
-## 2. Theme Studio (All 10 Built-In Themes)
+## 2. Theme Studio (16 Built-In Themes + Custom Builder & Logo Styles)
 
-Switch themes from **⚙ Settings → Theme Studio**, the **Home Dashboard → Switch Theme** button, or the **System Tray → Switch Theme** menu.
+Switch themes from **⚙ Settings → Theme Studio**, the **Home Dashboard → Switch Theme** button, or the **System Tray → Switch Theme** menu. Includes `WindowsAuto`, `Cyberpunk`, `AnimeSakura`, `CarRacing`, `SunsetSynthwave`, `EmeraldMatrix`, `FluentDark`, `FluentLight`, `MidnightGlass`, `Amoled`, **`NordFrost`**, **`Dracula`**, **`OceanAqua`**, **`RoseGold`**, **`MonoSlate`**, and **`Custom`** (any Background/Accent/Accent2 hex with automatic contrast text), plus **Brand Logo Style** (`BrandLogoStyle`: `Original`, `AccentTinted`, `White`, `Hidden`).
 
 | Theme Enum (`Theme`) | Display Tag | Default Primary Accent | Secondary Accent | Auto-Matched Avatar |
 | :--- | :--- | :---: | :---: | :--- |
@@ -72,7 +72,9 @@ Switch themes from **⚙ Settings → Theme Studio**, the **Home Dashboard → S
 | **Show Companion Avatar** | `ShowAvatar` | `bool` | `true` | Shows or hides the avatar portrait on the Home Dashboard hero card. |
 | **Avatar Style** | `Avatar` | `AutoByTheme`, `Cyberpunk`, `CarRacing`, `AnimeGirl`, `CustomImage`, `None` | `AutoByTheme` | Choose a built-in companion portrait, match theme automatically, load your own PNG/JPG, or show the DruTo emblem. |
 | **Custom Local Avatar Image** | `CustomAvatarPath` | File path string | `""` | Path selected via **Browse…** when `Avatar = CustomImage`. |
-| **Dashboard Greeting Text** | `CompanionGreeting` | String | `"Welcome back, Aniket!"` | Custom greeting headline displayed on the Home Dashboard. |
+| **Greeting Name Source** | `GreetingName` | `Auto`, `FullAccountName`, `PcName`, `CustomName` | `Auto` | Auto-detects Microsoft Account first name → display name → email prefix (`ac@outlook.com` → `Ac`) → Windows username → PC name. |
+| **Custom Name** | `CustomDisplayName` | String | `""` | Used when `GreetingName = CustomName`. |
+| **Dashboard Greeting Template** | `CompanionGreeting` | String | `"Welcome back, {name}!"` | Supports `{name}`, `{pc}`, `{user}`, and `{timeofday}` dynamic tokens. |
 | **Enable Built-in Ambient Music** | `EnableAmbientMusic` | `bool` | `false` | Master toggle for the built-in procedural stereo ambient soundtrack engine (also toggleable via top header Music button or Tray menu). |
 | **Music Track Preset** | `MusicTrack` | `Off`, `AnimeLoFi`, `CyberpunkSynth`, `RacingTurbo`, `FocusRain`, `CustomFile` | `AnimeLoFi` | 4 zero-download synthesized soundtracks or loop any local `.mp3`/`.wav` file. |
 | **Custom Music File Path** | `CustomMusicPath` | File path string | `""` | Local audio file looped seamlessly when `MusicTrack = CustomFile`. |
@@ -86,7 +88,9 @@ Switch themes from **⚙ Settings → Theme Studio**, the **Home Dashboard → S
 
 | UI Control | JSON Key | Allowed Values / Range | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| **Show Floating Taskbar Pill** | `ShowTaskbarPill` | `bool` | `true` | Shows or hides the floating rounded taskbar widget. |
+| **Floating Widget Style (7 Styles)** | `PillStyle` | `FluentGlass`, `DynamicIsland`, `BorderlessClear`, `CyberNeon`, `AccentGradient`, `FrostedLight`, `MinimalChip` | `FluentGlass` | Choose between 7 modern widget designs (also switchable via right-click on the pill or in Taskbar Studio). |
+| **Taskbar Pill Placement** | `PillPlacementMode` | `OnTaskbar`, `AboveTaskbar` | `OnTaskbar` | `OnTaskbar` uses a real-time Windows focus hook to stay raised above the taskbar; `AboveTaskbar` floats cleanly right over the bar so it is never covered. |
+| **Built-In Translucent Taskbar** | `EnableTaskbarStyle`, `TaskbarDesktop`, `TaskbarMaximized`, `TaskbarStartMenu`, `TaskbarBatterySaver`, `TaskbarAutoThemeColor`, `TaskbarAllMonitors`, `TaskbarOverrideOtherTools` | Object / `bool` | `false` (off until enabled) | Full TranslucentTB-style engine supporting `Clear`, `Blur`, `Acrylic`, `Opaque`, and `Normal` per state across all monitors with automatic conflict detection and restore on exit. |
 | **Lock Pill Position** | `LockPillPosition` | `bool` | `false` | Disables click-dragging so you cannot accidentally move the pill. |
 | **Scroll Mouse Wheel for Volume** | `PillScrollVolume` | `bool` | `true` | Scroll up/down while hovering over the taskbar pill to change Windows Master Volume. |
 | **Auto-Hide on Fullscreen** | `PillAutoHideFullscreen` | `bool` | `true` | Automatically hides the pill when watching fullscreen YouTube/movies or playing fullscreen games. |
@@ -195,6 +199,7 @@ Every single left-rail module can be independently hidden or disabled in **⚙ S
 | Gaming Mode, FPS/GPU/CPU HUD & Crosshair | `EnableGamingModule` | `true` |
 | RGB Studio (OpenRGB & n8n API) | `EnableRgbModule` | `true` |
 | Display Studio (Universal Multi-Monitor DDC/CI & Eye-Care) | `EnableDisplayModule` | `true` |
+| Taskbar Studio (Translucent Taskbar & 7 Widget Styles) | `EnableTaskbarModule` | `true` |
 | Audio Mixer & Now Playing | `EnableAudioModule` | `true` |
 | File Drop Shelf | `EnableShelfModule` | `true` |
 | Clipboard & Snippets | `EnableClipboardModule` | `true` |

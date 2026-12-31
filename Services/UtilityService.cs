@@ -162,11 +162,11 @@ public class UtilityService
             _ => ".png"
         };
 
-        string outputPath = Path.Combine(dir, $"{baseName}_aniket{ext}");
+        string outputPath = Path.Combine(dir, $"{baseName}_druto{ext}");
         int counter = 1;
         while (File.Exists(outputPath))
         {
-            outputPath = Path.Combine(dir, $"{baseName}_aniket_{counter++}{ext}");
+            outputPath = Path.Combine(dir, $"{baseName}_druto_{counter++}{ext}");
         }
 
         using var src = new Drawing.Bitmap(inputPath);

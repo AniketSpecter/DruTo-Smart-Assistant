@@ -4,7 +4,7 @@
   <p><strong>A fast, open-source, all-in-one Windows 11 Fluent Glass Taskbar Weather, Internet Telemetry, Gaming Mode HUD, Universal Display Studio, Laptop Control &amp; Dynamic RGB Suite — crafted by Aniket.</strong></p>
 
   <p>
-    <a href="https://github.com/AniketSpecter/DruTo-Smart-Assistant/releases/latest"><img src="https://img.shields.io/badge/Version-3.1.0-00F0FF?style=for-the-badge" alt="Version 3.1.0" /></a>
+    <a href="https://github.com/AniketSpecter/DruTo-Smart-Assistant/releases/latest"><img src="https://img.shields.io/badge/Version-3.1.1-00F0FF?style=for-the-badge" alt="Version 3.1.1" /></a>
     <a href="https://github.com/AniketSpecter/DruTo-Smart-Assistant/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AniketSpecter/DruTo-Smart-Assistant/ci.yml?branch=main&style=for-the-badge&label=CI%20Build" alt="CI Build" /></a>
     <img src="https://img.shields.io/badge/Windows%2011-x64-0078D4?style=for-the-badge&logo=windows11" alt="Windows 11 x64" />
     <img src="https://img.shields.io/badge/.NET%208-WPF%20Native-512BD4?style=for-the-badge&logo=dotnet" alt=".NET 8 WPF Native" />
@@ -69,12 +69,11 @@ flowchart LR
 
 ## Complete Feature Suite
 
-### 1. Floating Taskbar Pill & System Tray
-- **Anti-aliased rounded glass pill** (zero square Acrylic corners) docked to `Bottom-Left`, `Bottom-Right`, or `Free Drag + Lock`.
-- Live **Vector Weather + Color-Coded AQI**, **Wi-Fi / Ethernet badge**, **`↓`/`↑` Net Speed**, optional **Today's Data Used**, **CPU/RAM %**, and **Caffeine / Music / File Shelf** status indicators.
-- **Mouse-wheel scroll** over the pill adjusts Windows Master Volume.
-- **Drag & drop files** directly onto the pill to stash them in your File Drop Shelf.
-- **Auto-hides** automatically during fullscreen videos and games + live color-coded **Temperature System Tray Icon**.
+### 1. Built-In Translucent Taskbar Studio & 7 Floating Widget Styles
+- **Built-In TranslucentTB Engine (Taskbar Studio Tab):** Style Windows 11 taskbars across all monitors with **Clear (100% Transparent)**, **Blur**, **Acrylic**, **Opaque**, or **Normal**, with dynamic **Per-State Styles** (*Desktop*, *Window Maximized*, *Start/Search Open*, *Battery Saver*), 6 one-click presets, **Theme-Accent Tint Sync**, safe default restore on exit, and conflict detection.
+- **7 Floating Widget Styles:** Choose from **Fluent Glass**, **Dynamic Island**, **Borderless Clear** (blends directly into a translucent taskbar), **Cyber Neon HUD**, **Accent Gradient**, **Frosted Light**, and **Minimal Chip** — switchable from Taskbar Studio, Settings, or right-click on the pill.
+- **Never Hides Behind the Taskbar:** Instant Win32 `EVENT_SYSTEM_FOREGROUND` re-raise hook + real taskbar geometry + optional **Above Taskbar** placement.
+- Shows live **Vector Weather + AQI**, **Wi-Fi / Ethernet badge**, **`↓`/`↑` Net Speed**, optional **Today's Data Used**, **CPU/RAM %**, **Scroll-Wheel Master Volume**, **Drag & Drop to File Shelf**, **Fullscreen Auto-Hide**, and live **Temperature System Tray Icon**.
 
 ### 2. Weather & Air Quality Pro (Open-Meteo — Free, Zero API Key)
 - Multi-color custom vector weather artwork, **Auto GPS/IP** or **Manual City Search + Saved Favorites**.
@@ -114,9 +113,11 @@ flowchart LR
 
 ---
 
-## 10 Themes & Full Customization
+## 16 Themes, Custom Palette Builder & Full Personalization
 
-Every visual element, module, sound, threshold, and overlay has a dedicated toggle or control inside the searchable **⚙ Settings** tab — plus **1-Click Zen Mode** (turn off all extras) and **1-Click Full Backup / Restore (`DruTo_Backup_*.json`)**.
+Every visual element, module, logo style, user greeting, sound, threshold, and overlay has a dedicated toggle or control inside the searchable **⚙ Settings** tab — plus **Auto-Detected User Greeting** (Microsoft Account name, email prefix like `ac@outlook.com` → `Ac`, Windows username, or PC name with `{name}`, `{pc}`, `{user}`, `{timeofday}` templates), **Adaptive Brand Logo Styles** (*Original*, *Accent-Tinted*, *Monochrome*, *Hidden*), **Custom Hex Theme Builder**, **1-Click Zen Mode**, and **1-Click Full Backup / Restore (`DruTo_Backup_*.json`)**.
+
+Includes **16 Built-in Themes**: `Windows Auto`, `Cyberpunk`, `Anime Sakura`, `Car Racing`, `Sunset Synthwave`, `Emerald Matrix`, `Fluent Dark`, `Fluent Light`, `Midnight Glass`, `AMOLED Pure`, `Nord Frost`, `Dracula`, `Ocean Aqua`, `Rose Gold`, `Mono Slate`, and `Custom`.
 
 | Theme | Style | Default Accent |
 | :--- | :--- | :---: |

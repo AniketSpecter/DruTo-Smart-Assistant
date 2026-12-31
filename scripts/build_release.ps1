@@ -1,6 +1,6 @@
 # Build & Package DruTo Smart Assistant (ReadyToRun Binary + Setup.exe + Portable ZIP)
 param(
-    [string]$Version = "3.1.0"
+    [string]$Version = "3.1.1"
 )
 
 $ErrorActionPreference = "Stop"

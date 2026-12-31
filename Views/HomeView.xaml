@@ -43,7 +43,7 @@
                                 CornerRadius="6" Padding="7,2" HorizontalAlignment="Left" Margin="0,0,0,5">
                             <TextBlock x:Name="ThemeTagText" Text="CYBERPUNK 2077 // NEON OS" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                         </Border>
-                        <TextBlock x:Name="GreetingText" Text="Welcome back, Aniket!" FontSize="16" FontWeight="Bold"/>
+                        <TextBlock x:Name="GreetingText" Text="Welcome back!" FontSize="16" FontWeight="Bold"/>
                         <TextBlock x:Name="LiveDateText" Text="Friday, Dec 25 • System Ready" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
                     </StackPanel>
 

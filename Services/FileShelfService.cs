@@ -86,7 +86,7 @@ public class FileShelfService
         try
         {
             string desktop = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
-            string zipPath = Path.Combine(desktop, $"AniketShelf_{DateTime.Now:yyyyMMdd_HHmmss}.zip");
+            string zipPath = Path.Combine(desktop, $"DruToShelf_{DateTime.Now:yyyyMMdd_HHmmss}.zip");
             using var archive = ZipFile.Open(zipPath, ZipArchiveMode.Create);
             foreach (var item in Items)
             {

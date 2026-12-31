@@ -9,6 +9,9 @@ namespace AniketTools.Services;
 
 public static class ThemeService
 {
+    public static Color CurrentAccent { get; private set; } = Color.FromRgb(0, 240, 255);
+    public static Color CurrentAccent2 { get; private set; } = Color.FromRgb(255, 42, 133);
+
     public static ThemePreset ResolveEffectiveTheme(ThemePreset preset)
     {
         if (preset != ThemePreset.WindowsAuto) return preset;
@@ -22,9 +25,20 @@ public static class ThemeService
         return ThemePreset.FluentDark;
     }
 
-    public static bool IsLightTheme(ThemePreset preset) => ResolveEffectiveTheme(preset) == ThemePreset.FluentLight;
+    public static bool IsLightTheme(ThemePreset preset, AppSettings? settings = null)
+    {
+        var eff = ResolveEffectiveTheme(preset);
+        if (eff == ThemePreset.FluentLight) return true;
+        if (eff == ThemePreset.Custom && settings != null)
+        {
+            var bg = ParseColor(settings.CustomThemeBgHex, Color.FromRgb(16, 19, 28));
+            double lum = (0.299 * bg.R + 0.587 * bg.G + 0.114 * bg.B) / 255.0;
+            return lum > 0.58;
+        }
+        return false;
+    }
 
-    public static string GetThemeDefaultAccent(ThemePreset preset) => ResolveEffectiveTheme(preset) switch
+    public static string GetThemeDefaultAccent(ThemePreset preset, AppSettings? settings = null) => ResolveEffectiveTheme(preset) switch
     {
         ThemePreset.Cyberpunk => "#00F0FF",
         ThemePreset.AnimeSakura => "#FF6BB5",
@@ -34,10 +48,16 @@ public static class ThemeService
         ThemePreset.FluentLight => "#0078D4",
         ThemePreset.FluentDark => "#60CDFF",
         ThemePreset.Amoled => "#A855F7",
+        ThemePreset.NordFrost => "#88C0D0",
+        ThemePreset.Dracula => "#BD93F9",
+        ThemePreset.OceanAqua => "#06B6D4",
+        ThemePreset.RoseGold => "#F4A29E",
+        ThemePreset.MonoSlate => "#E2E8F0",
+        ThemePreset.Custom => string.IsNullOrWhiteSpace(settings?.CustomThemeAccentHex) ? "#4F8CFF" : settings!.CustomThemeAccentHex,
         _ => "#38BDF8"
     };
 
-    public static string GetThemeSecondaryAccent(ThemePreset preset) => ResolveEffectiveTheme(preset) switch
+    public static string GetThemeSecondaryAccent(ThemePreset preset, AppSettings? settings = null) => ResolveEffectiveTheme(preset) switch
     {
         ThemePreset.Cyberpunk => "#FF2A85",
         ThemePreset.AnimeSakura => "#A78BFA",
@@ -47,6 +67,12 @@ public static class ThemeService
         ThemePreset.FluentLight => "#0EA5E9",
         ThemePreset.FluentDark => "#818CF8",
         ThemePreset.Amoled => "#22D3EE",
+        ThemePreset.NordFrost => "#81A1C1",
+        ThemePreset.Dracula => "#FF79C6",
+        ThemePreset.OceanAqua => "#3B82F6",
+        ThemePreset.RoseGold => "#E879F9",
+        ThemePreset.MonoSlate => "#94A3B8",
+        ThemePreset.Custom => string.IsNullOrWhiteSpace(settings?.CustomThemeAccent2Hex) ? "#C084FC" : settings!.CustomThemeAccent2Hex,
         _ => "#6366F1"
     };
 
@@ -61,10 +87,16 @@ public static class ThemeService
         ThemePreset.FluentLight => "WINDOWS 11 // FLUENT LIGHT",
         ThemePreset.FluentDark => "WINDOWS 11 // FLUENT DARK",
         ThemePreset.Amoled => "AMOLED PURE // STEALTH HUD",
+        ThemePreset.NordFrost => "NORD FROST // ARCTIC STUDIO",
+        ThemePreset.Dracula => "DRACULA // VAMPIRE DEV",
+        ThemePreset.OceanAqua => "OCEAN AQUA // DEEP GLASS",
+        ThemePreset.RoseGold => "ROSE GOLD // LUXE EDITION",
+        ThemePreset.MonoSlate => "MONO SLATE // MINIMAL PRO",
+        ThemePreset.Custom => "CUSTOM STUDIO // YOUR PALETTE",
         _ => "MIDNIGHT GLASS // DRUTO v3"
     };
 
-    public static Color GetAcrylicTintColor(ThemePreset preset) => ResolveEffectiveTheme(preset) switch
+    public static Color GetAcrylicTintColor(ThemePreset preset, AppSettings? settings = null) => ResolveEffectiveTheme(preset) switch
     {
         ThemePreset.FluentLight => Color.FromRgb(245, 248, 252),
         ThemePreset.FluentDark => Color.FromRgb(24, 24, 28),
@@ -74,6 +106,12 @@ public static class ThemeService
         ThemePreset.SunsetSynthwave => Color.FromRgb(26, 14, 34),
         ThemePreset.EmeraldMatrix => Color.FromRgb(8, 22, 18),
         ThemePreset.Amoled => Color.FromRgb(4, 4, 6),
+        ThemePreset.NordFrost => Color.FromRgb(36, 42, 54),
+        ThemePreset.Dracula => Color.FromRgb(30, 31, 44),
+        ThemePreset.OceanAqua => Color.FromRgb(7, 24, 38),
+        ThemePreset.RoseGold => Color.FromRgb(31, 20, 28),
+        ThemePreset.MonoSlate => Color.FromRgb(22, 24, 29),
+        ThemePreset.Custom => ParseColor(settings?.CustomThemeBgHex ?? "#10131C", Color.FromRgb(16, 19, 28)),
         _ => Color.FromRgb(14, 20, 36)
     };
 
@@ -93,8 +131,12 @@ public static class ThemeService
         };
     }
 
-    public static ImageSource? LoadBrandLogo(int decodeWidth = 128)
+    /// <summary>
+    /// Loads the DruTo brand emblem with theme-adaptive styling so it looks sharp on every dark, light, or custom theme.
+    /// </summary>
+    public static ImageSource? LoadBrandLogo(int decodeWidth = 128, LogoStyle style = LogoStyle.Original, AppSettings? settings = null)
     {
+        if (style == LogoStyle.Hidden) return null;
         try
         {
             var bmp = new BitmapImage();
@@ -104,7 +146,39 @@ public static class ThemeService
             bmp.UriSource = new Uri("pack://application:,,,/Assets/Brand/druto_logo.png", UriKind.Absolute);
             bmp.EndInit();
             bmp.Freeze();
-            return bmp;
+
+            if (style == LogoStyle.Original)
+                return bmp;
+
+            // Recolor / tint logo pixels cleanly preserving alpha & luminance contrast
+            var converted = new FormatConvertedBitmap(bmp, PixelFormats.Bgra32, null, 0);
+            int w = converted.PixelWidth;
+            int h = converted.PixelHeight;
+            int stride = w * 4;
+            byte[] pixels = new byte[h * stride];
+            converted.CopyPixels(pixels, stride, 0);
+
+            bool lightBg = settings != null && IsLightTheme(settings.Theme, settings);
+            Color tint = style == LogoStyle.AccentTinted
+                ? CurrentAccent
+                : (lightBg ? Color.FromRgb(18, 24, 38) : Color.FromRgb(245, 250, 255));
+
+            for (int i = 0; i < pixels.Length; i += 4)
+            {
+                byte a = pixels[i + 3];
+                if (a == 0) continue;
+                double lum = (0.299 * pixels[i + 2] + 0.587 * pixels[i + 1] + 0.114 * pixels[i]) / 255.0;
+                // Lift luminance so dark portions of the emblem glow cleanly on dark themes
+                double boost = 0.52 + lum * 0.48;
+                pixels[i] = (byte)Math.Clamp(tint.B * boost, 0, 255);
+                pixels[i + 1] = (byte)Math.Clamp(tint.G * boost, 0, 255);
+                pixels[i + 2] = (byte)Math.Clamp(tint.R * boost, 0, 255);
+            }
+
+            var wb = new WriteableBitmap(w, h, 96, 96, PixelFormats.Bgra32, null);
+            wb.WritePixels(new Int32Rect(0, 0, w, h), pixels, stride, 0);
+            wb.Freeze();
+            return wb;
         }
         catch { return null; }
     }
@@ -157,12 +231,14 @@ public static class ThemeService
         if (res == null) return;
 
         var eff = ResolveEffectiveTheme(settings.Theme);
-        string accentHex = settings.UseThemeDefaultAccent
-            ? GetThemeDefaultAccent(eff)
+        string accentHex = settings.UseThemeDefaultAccent || eff == ThemePreset.Custom
+            ? GetThemeDefaultAccent(eff, settings)
             : settings.AccentHex;
 
         Color accent = ParseColor(accentHex, Color.FromRgb(56, 189, 248));
-        Color accent2 = ParseColor(GetThemeSecondaryAccent(eff), Color.FromRgb(168, 85, 247));
+        Color accent2 = ParseColor(GetThemeSecondaryAccent(eff, settings), Color.FromRgb(168, 85, 247));
+        CurrentAccent = accent;
+        CurrentAccent2 = accent2;
 
         (Color bg, Color rail, Color surface, Color card, Color cardHover, Color border, Color specular, Color textPrimary, Color textSecondary, Color pillBg) = eff switch
         {
@@ -214,6 +290,37 @@ public static class ThemeService
                 Color.FromArgb(24, 255, 255, 255), Color.FromRgb(255, 255, 255), Color.FromRgb(156, 163, 175),
                 Color.FromRgb(4, 4, 6)
             ),
+            ThemePreset.NordFrost => (
+                Color.FromRgb(36, 42, 54), Color.FromRgb(29, 34, 44), Color.FromRgb(46, 52, 64),
+                Color.FromRgb(59, 66, 82), Color.FromRgb(67, 76, 94), Color.FromArgb(75, 136, 192, 208),
+                Color.FromArgb(35, 216, 222, 233), Color.FromRgb(236, 239, 244), Color.FromRgb(180, 192, 212),
+                Color.FromRgb(32, 37, 48)
+            ),
+            ThemePreset.Dracula => (
+                Color.FromRgb(30, 31, 44), Color.FromRgb(24, 25, 36), Color.FromRgb(40, 42, 54),
+                Color.FromRgb(49, 51, 68), Color.FromRgb(68, 71, 90), Color.FromArgb(80, 189, 147, 249),
+                Color.FromArgb(45, 255, 121, 198), Color.FromRgb(248, 248, 242), Color.FromRgb(169, 177, 214),
+                Color.FromRgb(28, 29, 41)
+            ),
+            ThemePreset.OceanAqua => (
+                Color.FromRgb(7, 24, 38), Color.FromRgb(5, 17, 28), Color.FromRgb(12, 36, 54),
+                Color.FromRgb(16, 46, 68), Color.FromRgb(23, 62, 90), Color.FromArgb(82, 6, 182, 212),
+                Color.FromArgb(45, 59, 130, 246), Color.FromRgb(236, 254, 255), Color.FromRgb(148, 198, 216),
+                Color.FromRgb(7, 22, 34)
+            ),
+            ThemePreset.RoseGold => (
+                Color.FromRgb(31, 20, 28), Color.FromRgb(23, 14, 21), Color.FromRgb(44, 28, 39),
+                Color.FromRgb(56, 36, 49), Color.FromRgb(72, 47, 63), Color.FromArgb(82, 244, 162, 158),
+                Color.FromArgb(42, 232, 121, 249), Color.FromRgb(255, 246, 247), Color.FromRgb(212, 176, 184),
+                Color.FromRgb(28, 18, 25)
+            ),
+            ThemePreset.MonoSlate => (
+                Color.FromRgb(22, 24, 29), Color.FromRgb(16, 18, 22), Color.FromRgb(31, 34, 41),
+                Color.FromRgb(40, 44, 52), Color.FromRgb(52, 57, 68), Color.FromArgb(55, 226, 232, 240),
+                Color.FromArgb(26, 255, 255, 255), Color.FromRgb(248, 250, 252), Color.FromRgb(148, 163, 184),
+                Color.FromRgb(20, 22, 27)
+            ),
+            ThemePreset.Custom => BuildCustomPalette(settings, accent),
             _ => ( // MidnightGlass
                 Color.FromRgb(14, 20, 36), Color.FromRgb(10, 15, 28), Color.FromRgb(21, 30, 52),
                 Color.FromRgb(28, 40, 68), Color.FromRgb(38, 53, 88), Color.FromArgb(50, 148, 184, 255),
@@ -226,7 +333,6 @@ public static class ThemeService
         byte flyoutAlpha = (byte)Math.Clamp(flyoutFactor * 255, 130, 255);
         byte pillAlpha = (byte)Math.Clamp(settings.PillOpacity * 255, 120, 255);
 
-        // Freeze all brushes for faster WPF rendering and lower RAM footprint!
         SolidColorBrush Frozen(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
 
         res["BgBrush"] = Frozen(Color.FromArgb(flyoutAlpha, bg.R, bg.G, bg.B));
@@ -259,6 +365,32 @@ public static class ThemeService
         res["SuccessBrush"] = Frozen(Color.FromRgb(34, 197, 94));
         res["WarningBrush"] = Frozen(Color.FromRgb(245, 158, 11));
         res["DangerBrush"] = Frozen(Color.FromRgb(239, 68, 68));
+    }
+
+    private static (Color bg, Color rail, Color surface, Color card, Color cardHover, Color border, Color specular, Color textPrimary, Color textSecondary, Color pillBg)
+        BuildCustomPalette(AppSettings settings, Color accent)
+    {
+        Color bg = ParseColor(settings.CustomThemeBgHex, Color.FromRgb(16, 19, 28));
+        bool light = (0.299 * bg.R + 0.587 * bg.G + 0.114 * bg.B) / 255.0 > 0.58;
+        Color Shift(Color c, int d) => Color.FromRgb(
+            (byte)Math.Clamp(c.R + d, 0, 255),
+            (byte)Math.Clamp(c.G + d, 0, 255),
+            (byte)Math.Clamp(c.B + d, 0, 255));
+
+        if (light)
+        {
+            return (
+                bg, Shift(bg, -10), Shift(bg, 12), Shift(bg, 6), Shift(bg, -8),
+                Color.FromArgb(75, accent.R, accent.G, accent.B), Color.FromArgb(140, 255, 255, 255),
+                Color.FromRgb(15, 23, 42), Color.FromRgb(71, 85, 105), Shift(bg, 4)
+            );
+        }
+
+        return (
+            bg, Shift(bg, -6), Shift(bg, 10), Shift(bg, 18), Shift(bg, 28),
+            Color.FromArgb(80, accent.R, accent.G, accent.B), Color.FromArgb(36, 255, 255, 255),
+            Color.FromRgb(248, 250, 252), Color.FromRgb(156, 168, 190), Shift(bg, -2)
+        );
     }
 
     private static Color GetContrastText(Color c)

@@ -4,6 +4,25 @@ All notable changes to **DruTo Smart Assistant** (created by Aniket) are documen
 
 ---
 
+## [3.1.1] — 2026-12-31
+### Patch Update: Built-In Translucent Taskbar Studio, 7 Widget Styles, 16 Themes & Personalized User Greeting
+- **Fixed Floating Pill Hiding Behind the Windows 11 Taskbar:**
+  - Replaced slow 1.8s polling with an instant **Win32 `EVENT_SYSTEM_FOREGROUND` hook** + 400ms keep-alive so clicking Start, Search, or the taskbar never buries the pill.
+  - Added real `SHAppBarMessage` / `Shell_TrayWnd` taskbar rectangle, edge (`Bottom/Top/Left/Right`), and auto-hide detection plus a dedicated **Above Taskbar (Never Covered)** placement mode.
+- **New Taskbar Studio Tab (Built-In Translucent Taskbar — TranslucentTB-Style):**
+  - Style the Windows 11 taskbar with **Clear (100% Transparent)**, **Blur**, **Acrylic**, **Opaque**, or **Normal** across all connected monitors (`Shell_TrayWnd` + `Shell_SecondaryTrayWnd`).
+  - Full **Dynamic Per-State Styles** for **Desktop**, **Window Maximized**, **Start / Search Open**, and **Battery Saver** — plus **6 one-click presets** (*Crystal Clear*, *Frosted Acrylic*, *Soft Blur*, *Theme Neon Tint*, *Stealth Matte*, *Windows Default*), **Auto-Match DruTo Theme Accent**, safe **Windows default restore on exit**, and automatic **conflict detection** if TranslucentTB or similar tools are already running.
+- **7 Modern Floating Taskbar Widget Styles:**
+  - Choose from **Fluent Glass**, **Dynamic Island**, **Borderless Clear** (blends cleanly onto a Clear/Translucent taskbar), **Cyber Neon HUD**, **Accent Gradient**, **Frosted Light**, and **Minimal Chip** — switchable from Taskbar Studio, Settings, or right-clicking the pill directly.
+- **16 Themes + Custom Hex Theme Builder + Adaptive Brand Logo Styles:**
+  - Added **6 new themes**: *Nord Frost*, *Dracula*, *Ocean Aqua*, *Rose Gold*, *Mono Slate*, and **Custom Theme** (set any Background, Accent, and Accent 2 hex colors with automatic light/dark text contrast).
+  - Added **Brand Logo Style** selector (*Original*, *Accent-Tinted*, *Crisp Monochrome*, *Hidden*) so the emblem always looks sharp on every dark, light, or custom theme.
+- **Automatic Personalized User Greeting (For Every User & PC):**
+  - New `UserIdentityService` automatically greets each user by their **Microsoft Account first name (WinRT)** → **Windows account display name** → **Microsoft e-mail prefix** (e.g., `ac@outlook.com` → `"Ac"`) → **Windows username** → **PC name**.
+  - Customizable in **Settings → Companion Avatar & User Greeting** (`Auto`, `Full Account Name`, `PC Computer Name`, `Custom Name`) with template tokens `{name}`, `{pc}`, `{user}`, `{timeofday}`. Existing installations with the old hardcoded `"Welcome back, Aniket!"` default automatically migrate to `"Welcome back, {name}!"`.
+
+---
+
 ## [3.1.0] — 2026-12-30
 ### Universal Display Studio (All Monitor Brands) & Universal Laptop Control Center
 - **Universal Display Studio (New Dedicated Tab):**

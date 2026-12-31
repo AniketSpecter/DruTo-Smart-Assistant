@@ -269,7 +269,7 @@ public partial class ToolboxView : UserControl
     private void SaveQr_Click(object sender, RoutedEventArgs e)
     {
         if (_latestQrBytes == null) return;
-        var dlg = new SaveFileDialog { FileName = "AniketTools_QR.png", Filter = "PNG Image|*.png" };
+        var dlg = new SaveFileDialog { FileName = "DruTo_QR.png", Filter = "PNG Image|*.png" };
         if (dlg.ShowDialog() == true) File.WriteAllBytes(dlg.FileName, _latestQrBytes);
     }
 

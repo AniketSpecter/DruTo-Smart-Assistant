@@ -39,7 +39,7 @@ public partial class ShelfView : UserControl
 
     private void Browse_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFileDialog { Multiselect = true, Title = "Add files to AniketTools Drop Shelf" };
+        var dlg = new OpenFileDialog { Multiselect = true, Title = "Add files to DruTo Drop Shelf" };
         if (dlg.ShowDialog() == true) _shelf.AddPaths(dlg.FileNames);
     }
 

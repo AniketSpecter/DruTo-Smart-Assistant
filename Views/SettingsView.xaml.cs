@@ -25,12 +25,19 @@ public partial class SettingsView : UserControl
         (ThemePreset.FluentDark, "Fluent Dark", "#60CDFF"),
         (ThemePreset.FluentLight, "Fluent Light", "#0078D4"),
         (ThemePreset.MidnightGlass, "Midnight Glass", "#38BDF8"),
-        (ThemePreset.Amoled, "AMOLED Pure", "#A855F7")
+        (ThemePreset.Amoled, "AMOLED Pure", "#A855F7"),
+        (ThemePreset.NordFrost, "Nord Frost", "#88C0D0"),
+        (ThemePreset.Dracula, "Dracula", "#BD93F9"),
+        (ThemePreset.OceanAqua, "Ocean Aqua", "#06B6D4"),
+        (ThemePreset.RoseGold, "Rose Gold", "#F4A29E"),
+        (ThemePreset.MonoSlate, "Mono Slate", "#E2E8F0"),
+        (ThemePreset.Custom, "Custom", "#4F8CFF")
     };
 
     private static readonly string[] AccentPresets =
     {
-        "#00F0FF", "#FF6BB5", "#FF2E3B", "#FF7A59", "#38BDF8", "#6366F1", "#A855F7", "#10B981", "#F59E0B"
+        "#00F0FF", "#FF6BB5", "#FF2E3B", "#FF7A59", "#38BDF8", "#6366F1", "#A855F7",
+        "#10B981", "#F59E0B", "#88C0D0", "#BD93F9", "#06B6D4", "#F4A29E", "#E2E8F0"
     };
 
     public SettingsView(SettingsService settingsService, SoundAndMusicService music)
@@ -129,6 +136,10 @@ public partial class SettingsView : UserControl
             HighlightActiveTheme();
 
             UseThemeAccentCheck.IsChecked = s.UseThemeDefaultAccent;
+            CustomBgHexBox.Text = s.CustomThemeBgHex;
+            CustomAccHexBox.Text = s.CustomThemeAccentHex;
+            CustomAcc2HexBox.Text = s.CustomThemeAccent2Hex;
+            SelectComboByTag(LogoStyleCombo, s.BrandLogoStyle.ToString());
             AcrylicBlurCheck.IsChecked = s.EnableAcrylicBlur;
             GlowEffectsCheck.IsChecked = s.EnableGlowEffects;
             AnimationsCheck.IsChecked = s.EnableAnimations;
@@ -144,7 +155,12 @@ public partial class SettingsView : UserControl
 
             ShowAvatarCheck.IsChecked = s.ShowAvatar;
             SelectComboByTag(AvatarStyleCombo, s.Avatar.ToString());
+            SelectComboByTag(GreetingNameModeCombo, s.GreetingName.ToString());
+            CustomNameBox.Text = s.CustomDisplayName;
             GreetingBox.Text = s.CompanionGreeting;
+            var id = UserIdentityService.Info;
+            string accPart = !string.IsNullOrWhiteSpace(id.MicrosoftEmail) ? id.MicrosoftEmail : id.UserName;
+            DetectedIdentityText.Text = $"Auto Name: \"{UserIdentityService.GetAutoName()}\"  •  Account: {accPart}  •  PC: {id.PcName}";
 
             EnableMusicCheck.IsChecked = s.EnableAmbientMusic;
             SelectComboByTag(MusicPresetCombo, s.MusicTrack.ToString());
@@ -154,6 +170,8 @@ public partial class SettingsView : UserControl
             LockPillCheck.IsChecked = s.LockPillPosition;
             PillScrollVolCheck.IsChecked = s.PillScrollVolume;
             PillAutoHideFsCheck.IsChecked = s.PillAutoHideFullscreen;
+            SelectComboByTag(PillStyleCombo, s.PillStyle.ToString());
+            SelectComboByTag(PillPlacementCombo, s.PillPlacementMode.ToString());
             SelectComboByTag(PillDockCombo, s.PillDock.ToString());
             SelectComboByTag(PillDensityCombo, s.PillDensity.ToString());
             PillWeatherCheck.IsChecked = s.PillShowWeather;
@@ -184,6 +202,7 @@ public partial class SettingsView : UserControl
             ModGaming.IsChecked = s.EnableGamingModule;
             ModRgb.IsChecked = s.EnableRgbModule;
             ModDisplay.IsChecked = s.EnableDisplayModule;
+            ModTaskbar.IsChecked = s.EnableTaskbarModule;
             ModAudio.IsChecked = s.EnableAudioModule;
             ModShelf.IsChecked = s.EnableShelfModule;
             ModClipboard.IsChecked = s.EnableClipboardModule;
@@ -202,6 +221,7 @@ public partial class SettingsView : UserControl
         var s = _settingsService.Current;
 
         s.UseThemeDefaultAccent = UseThemeAccentCheck.IsChecked == true;
+        if (Enum.TryParse<LogoStyle>(GetSelectedTag(LogoStyleCombo), out var ls)) s.BrandLogoStyle = ls;
         s.EnableAcrylicBlur = AcrylicBlurCheck.IsChecked == true;
         s.EnableGlowEffects = GlowEffectsCheck.IsChecked == true;
         s.EnableAnimations = AnimationsCheck.IsChecked == true;
@@ -213,6 +233,8 @@ public partial class SettingsView : UserControl
 
         s.ShowAvatar = ShowAvatarCheck.IsChecked == true;
         if (Enum.TryParse<AvatarStyle>(GetSelectedTag(AvatarStyleCombo), out var av)) s.Avatar = av;
+        if (Enum.TryParse<GreetingNameMode>(GetSelectedTag(GreetingNameModeCombo), out var gm)) s.GreetingName = gm;
+        s.CustomDisplayName = CustomNameBox.Text.Trim();
         s.CompanionGreeting = GreetingBox.Text;
 
         s.EnableAmbientMusic = EnableMusicCheck.IsChecked == true;
@@ -223,6 +245,8 @@ public partial class SettingsView : UserControl
         s.LockPillPosition = LockPillCheck.IsChecked == true;
         s.PillScrollVolume = PillScrollVolCheck.IsChecked == true;
         s.PillAutoHideFullscreen = PillAutoHideFsCheck.IsChecked == true;
+        if (Enum.TryParse<PillVisualStyle>(GetSelectedTag(PillStyleCombo), out var ps)) s.PillStyle = ps;
+        if (Enum.TryParse<PillPlacement>(GetSelectedTag(PillPlacementCombo), out var pm)) s.PillPlacementMode = pm;
         if (Enum.TryParse<PillDockPreset>(GetSelectedTag(PillDockCombo), out var dock)) s.PillDock = dock;
 
         if (Enum.TryParse<PillDensityPreset>(GetSelectedTag(PillDensityCombo), out var density) && density != s.PillDensity)
@@ -274,6 +298,7 @@ public partial class SettingsView : UserControl
         s.EnableGamingModule = ModGaming.IsChecked == true;
         s.EnableRgbModule = ModRgb.IsChecked == true;
         s.EnableDisplayModule = ModDisplay.IsChecked == true;
+        s.EnableTaskbarModule = ModTaskbar.IsChecked == true;
         s.EnableAudioModule = ModAudio.IsChecked == true;
         s.EnableShelfModule = ModShelf.IsChecked == true;
         s.EnableClipboardModule = ModClipboard.IsChecked == true;
@@ -371,8 +396,11 @@ public partial class SettingsView : UserControl
     private void ResetAll_Click(object sender, RoutedEventArgs e)
     {
         var s = _settingsService.Current;
-        s.EnableHomeModule = s.EnableWeatherModule = s.EnableMonitorModule = s.EnableGamingModule = s.EnableRgbModule = s.EnableDisplayModule = s.EnableAudioModule =
+        s.EnableHomeModule = s.EnableWeatherModule = s.EnableMonitorModule = s.EnableGamingModule = s.EnableRgbModule = s.EnableDisplayModule = s.EnableTaskbarModule = s.EnableAudioModule =
             s.EnableShelfModule = s.EnableClipboardModule = s.EnablePowerModule = s.EnableToolboxModule = true;
+        s.BrandLogoStyle = LogoStyle.Original;
+        s.GreetingName = GreetingNameMode.Auto;
+        s.CompanionGreeting = "Welcome back, {name}!";
         s.ShowAvatar = true;
         s.Avatar = AvatarStyle.AutoByTheme;
         s.EnableAcrylicBlur = true;
@@ -390,6 +418,26 @@ public partial class SettingsView : UserControl
         s.PillShowTodayData = false;
         ThemeService.ApplyTheme(s);
         _music.ApplySettings();
+        _settingsService.Save();
+        LoadFromSettings();
+    }
+
+    private void ApplyCustomTheme_Click(object sender, RoutedEventArgs e)
+    {
+        _music.PlaySfx(UiSfxKind.Toggle);
+        var s = _settingsService.Current;
+        string Norm(string txt, string fallback)
+        {
+            string t = (txt ?? "").Trim();
+            if (!t.StartsWith('#')) t = "#" + t;
+            return t.Length == 7 ? t.ToUpperInvariant() : fallback;
+        }
+        s.CustomThemeBgHex = Norm(CustomBgHexBox.Text, "#10131C");
+        s.CustomThemeAccentHex = Norm(CustomAccHexBox.Text, "#4F8CFF");
+        s.CustomThemeAccent2Hex = Norm(CustomAcc2HexBox.Text, "#C084FC");
+        s.Theme = ThemePreset.Custom;
+        s.UseThemeDefaultAccent = true;
+        ThemeService.ApplyTheme(s);
         _settingsService.Save();
         LoadFromSettings();
     }

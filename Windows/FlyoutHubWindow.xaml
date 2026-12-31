@@ -39,19 +39,20 @@
                     </Grid.RowDefinitions>
 
                     <!-- DruTo Brand Logo Emblem -->
-                    <Border Grid.Row="0"
+                    <Border x:Name="RailBrandLogoBorder" Grid.Row="0"
                             Width="38" Height="38"
                             CornerRadius="10"
                             HorizontalAlignment="Center"
-                            Margin="0,0,0,8"
+                            Margin="0,0,0,6"
                             Cursor="Hand"
-                            ToolTip="DruTo Smart Assistant v3.0 — Home"
+                            ToolTip="DruTo Smart Assistant v3.1 — Home"
                             MouseLeftButtonUp="BrandLogo_Click">
                         <Image x:Name="RailBrandLogo" Width="36" Height="36" Stretch="Uniform"/>
                     </Border>
 
                     <!-- Module Nav Buttons -->
-                    <StackPanel Grid.Row="1" VerticalAlignment="Top" HorizontalAlignment="Center">
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel VerticalAlignment="Top" HorizontalAlignment="Center">
                         <RadioButton x:Name="TabHome" Style="{StaticResource RailNavButton}" GroupName="Nav" IsChecked="True" Checked="Tab_Checked" Tag="Home" ToolTip="Home Bento Dashboard">
                             <TextBlock Text="&#xE80F;" FontFamily="{StaticResource FluentIconFont}" FontSize="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                         </RadioButton>
@@ -70,6 +71,9 @@
                         <RadioButton x:Name="TabDisplay" Style="{StaticResource RailNavButton}" GroupName="Nav" Checked="Tab_Checked" Tag="Display" ToolTip="Display Studio (LG, Sony, Creo, Multi-Monitor DDC/CI, Eye-Care &amp; Profiles)">
                             <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource FluentIconFont}" FontSize="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                         </RadioButton>
+                        <RadioButton x:Name="TabTaskbar" Style="{StaticResource RailNavButton}" GroupName="Nav" Checked="Tab_Checked" Tag="Taskbar" ToolTip="Taskbar Studio (Built-In Translucent Taskbar &amp; 7 Widget Styles)">
+                            <TextBlock Text="&#xE90E;" FontFamily="{StaticResource FluentIconFont}" FontSize="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                        </RadioButton>
                         <RadioButton x:Name="TabAudio" Style="{StaticResource RailNavButton}" GroupName="Nav" Checked="Tab_Checked" Tag="Audio" ToolTip="Audio Mixer, Now Playing &amp; Ambient Music">
                             <TextBlock Text="&#xE767;" FontFamily="{StaticResource FluentIconFont}" FontSize="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                         </RadioButton>
@@ -86,6 +90,7 @@
                             <TextBlock Text="&#xEC7A;" FontFamily="{StaticResource FluentIconFont}" FontSize="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                         </RadioButton>
                     </StackPanel>
+                    </ScrollViewer>
 
                     <!-- Bottom Patch Notes + Settings Buttons -->
                     <StackPanel Grid.Row="2" HorizontalAlignment="Center">

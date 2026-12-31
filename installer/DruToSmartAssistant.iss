@@ -3,7 +3,7 @@
 
 #define MyAppName "DruTo Smart Assistant"
 #ifndef MyAppVersion
-#define MyAppVersion "3.1.0"
+#define MyAppVersion "3.1.1"
 #endif
 #define MyAppPublisher "Aniket"
 #define MyAppURL "https://github.com/AniketSpecter/DruTo-Smart-Assistant"

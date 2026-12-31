@@ -67,7 +67,7 @@
             <Border Style="{StaticResource BentoCard}">
                 <StackPanel>
                     <TextBlock Text="AUTOMATION, THEME SYNC &amp; N8N AI BRIDGE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,6"/>
-                    <CheckBox x:Name="SyncThemeCheck" Content="Auto-Sync RGB when switching AniketTools Themes" Click="AnySyncCheck_Changed"/>
+                    <CheckBox x:Name="SyncThemeCheck" Content="Auto-Sync RGB when switching DruTo Themes" Click="AnySyncCheck_Changed"/>
                     <CheckBox x:Name="SyncGamingCheck" Content="Auto-Sync RGB when switching Normal / Gaming Mode" Click="AnySyncCheck_Changed"/>
                     <CheckBox x:Name="ThermalRedCheck" Content="Pulse Alert Red if RTX 3060 / Ryzen CPU overheats (1.5s safe)" Click="AnySyncCheck_Changed"/>
 

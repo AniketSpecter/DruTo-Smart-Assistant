@@ -39,6 +39,7 @@ public partial class App : Application
     private RgbHttpBridgeService _rgbHttpBridge = null!;
     private RgbReactiveService _rgbReactive = null!;
     private MonitorBrightnessService _brightnessService = null!;
+    private TaskbarStyleService _taskbarStyleService = null!;
     private UpdateAndPatchNotesService _updateService = null!;
     private ThemePreset _lastAppliedTheme;
     private PowerCaffeineService _powerService = null!;
@@ -91,6 +92,7 @@ public partial class App : Application
         StartSingleInstancePipeListener();
 
         // 1. Initialize Services
+        UserIdentityService.DetectAsync();
         _settingsService = new SettingsService();
         _lastAppliedTheme = _settingsService.Current.Theme;
         ThemeService.ApplyTheme(_settingsService.Current);
@@ -103,6 +105,7 @@ public partial class App : Application
         _mediaService = new MediaControlService();
         _musicService = new SoundAndMusicService(_settingsService);
         _brightnessService = new MonitorBrightnessService(_settingsService);
+        _taskbarStyleService = new TaskbarStyleService(_settingsService);
         _laptopService = new LaptopControlService(_settingsService, _brightnessService);
         _clipboardService = new ClipboardService(_settingsService);
         _shelfService = new FileShelfService();
@@ -135,6 +138,7 @@ public partial class App : Application
             _mediaService,
             _musicService,
             _brightnessService,
+            _taskbarStyleService,
             _clipboardService,
             _utilityService,
             _updateService,
@@ -252,6 +256,7 @@ public partial class App : Application
             }
             _rgbHttpBridge.ApplySettings();
             _rgbReactive.ApplySettings();
+            _taskbarStyleService.ApplySettingsNow();
             ApplyPillVisibility(s);
             _pillWindow.ApplyBackdrop();
             _pillWindow.ApplyVisibilitySettings();
@@ -271,6 +276,7 @@ public partial class App : Application
         _monitorService.Start();
         _gamingService.Start();
         _laptopService.Start();
+        _taskbarStyleService.Start();
         _clipboardService.StartListening();
         _musicService.ApplySettings();
         _rgbHttpBridge.ApplySettings();
@@ -463,6 +469,7 @@ public partial class App : Application
         menu.Items.Add("Toggle Normal / Gaming Mode (Ctrl+Shift+G)", null, (_, _) => Dispatcher.Invoke(() => _gamingService.ToggleGamingMode()));
         menu.Items.Add("RGB Studio", null, (_, _) => Dispatcher.Invoke(() => { _flyoutWindow.SelectTab("RGB"); _flyoutWindow.ShowAtAnchor(null); }));
         menu.Items.Add("Display Studio (Monitors)", null, (_, _) => Dispatcher.Invoke(() => { _flyoutWindow.SelectTab("Display"); _flyoutWindow.ShowAtAnchor(null); }));
+        menu.Items.Add("Taskbar Studio (Translucent Taskbar)", null, (_, _) => Dispatcher.Invoke(() => { _flyoutWindow.SelectTab("Taskbar"); _flyoutWindow.ShowAtAnchor(null); }));
         menu.Items.Add("Power & Laptop Center", null, (_, _) => Dispatcher.Invoke(() => { _flyoutWindow.SelectTab("Power"); _flyoutWindow.ShowAtAnchor(null); }));
         menu.Items.Add("RGB All Off (Stealth)", null, (_, _) => _ = Task.Run(() => _rgbService.TurnAllOff()));
         menu.Items.Add("Refresh Weather", null, async (_, _) => await _weatherService.RefreshAsync());
@@ -639,6 +646,7 @@ public partial class App : Application
         _rgbReactive?.Dispose();
         _rgbHttpBridge?.Dispose();
         _rgbService?.Dispose();
+        _taskbarStyleService?.Dispose();
         _laptopService?.Dispose();
         _brightnessService?.Dispose();
         _gamingService?.Dispose();

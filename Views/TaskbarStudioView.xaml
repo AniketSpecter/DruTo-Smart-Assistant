@@ -1,0 +1,136 @@
+<UserControl x:Class="AniketTools.Views.TaskbarStudioView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+        <StackPanel>
+            <!-- 1. Master Translucent Taskbar Hero Card -->
+            <Border Style="{StaticResource HeroBentoCard}" Margin="0,0,0,10" Padding="13,11">
+                <StackPanel>
+                    <Grid Margin="0,0,0,6">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="6,1.5" Margin="0,0,6,0">
+                                    <TextBlock x:Name="LiveStateBadge" Text="OFF" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                </Border>
+                                <TextBlock x:Name="LiveModeBadge" Text="Windows Default" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="Built-In Translucent Taskbar Engine" FontSize="13.5" FontWeight="Bold" Margin="0,3,0,0"/>
+                            <TextBlock x:Name="StatusLineText" Text="Taskbar Studio is off — Windows default taskbar." FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <Button Content="Restore Default" Style="{StaticResource SoftButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Padding="9,5" FontSize="10.5" Click="RestoreDefault_Click"/>
+                    </Grid>
+
+                    <CheckBox x:Name="EnableTaskbarCheck" Content="Enable Custom Translucent Taskbar (Clear / Blur / Acrylic / Opaque)" Click="MasterToggle_Changed"/>
+
+                    <!-- Conflict Warning Banner (e.g., if TranslucentTB is already running) -->
+                    <Border x:Name="ConflictBanner" Background="#33F59E0B" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="9" Padding="10,7" Margin="0,6,0,0" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock x:Name="ConflictBannerText" Text="Another taskbar tool is running." FontSize="10.5" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                            <CheckBox x:Name="OverrideToolCheck" Content="Take over taskbar control anyway (may flicker if other app stays open)" Margin="0,4,0,0" Click="MasterToggle_Changed"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- 2. One-Click Taskbar Presets -->
+            <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10" Padding="12,10">
+                <StackPanel>
+                    <TextBlock Text="1-CLICK TASKBAR PRESETS" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,7"/>
+                    <UniformGrid Columns="3">
+                        <Button Content="Crystal Clear" Style="{StaticResource SoftButton}" Margin="0,0,4,5" Padding="6,7" FontSize="11" Click="Preset_Click" Tag="Clear"/>
+                        <Button Content="Frosted Acrylic" Style="{StaticResource SoftButton}" Margin="2,0,2,5" Padding="6,7" FontSize="11" Click="Preset_Click" Tag="Acrylic"/>
+                        <Button Content="Soft Blur" Style="{StaticResource SoftButton}" Margin="4,0,0,5" Padding="6,7" FontSize="11" Click="Preset_Click" Tag="Blur"/>
+                        <Button Content="Theme Neon Tint" Style="{StaticResource SoftButton}" Margin="0,0,4,0" Padding="6,7" FontSize="11" Click="Preset_Click" Tag="ThemeTint"/>
+                        <Button Content="Stealth Matte" Style="{StaticResource SoftButton}" Margin="2,0,2,0" Padding="6,7" FontSize="11" Click="Preset_Click" Tag="Stealth"/>
+                        <Button Content="Windows Default" Style="{StaticResource SoftButton}" Margin="4,0,0,0" Padding="6,7" FontSize="11" Click="Preset_Click" Tag="Off"/>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- 3. Dynamic Per-State Customizer (Desktop, Maximized, Start/Search, Battery Saver) -->
+            <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10" Padding="12,10">
+                <StackPanel>
+                    <TextBlock Text="DYNAMIC TASKBAR STATES (TRANSLUCENTTB STYLE)" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,7"/>
+
+                    <UniformGrid Columns="4" Margin="0,0,0,10">
+                        <Button x:Name="StateDesktopBtn" Content="Desktop" Style="{StaticResource AccentButton}" Margin="0,0,3,0" Padding="4,6" FontSize="10.5" Click="StateTab_Click" Tag="Desktop"/>
+                        <Button x:Name="StateMaxBtn" Content="Maximized" Style="{StaticResource SoftButton}" Margin="2,0,2,0" Padding="4,6" FontSize="10.5" Click="StateTab_Click" Tag="Maximized"/>
+                        <Button x:Name="StateStartBtn" Content="Start Menu" Style="{StaticResource SoftButton}" Margin="2,0,2,0" Padding="4,6" FontSize="10.5" Click="StateTab_Click" Tag="Start"/>
+                        <Button x:Name="StateBatteryBtn" Content="Battery Saver" Style="{StaticResource SoftButton}" Margin="3,0,0,0" Padding="4,6" FontSize="10.5" Click="StateTab_Click" Tag="Battery"/>
+                    </UniformGrid>
+
+                    <CheckBox x:Name="StateEnabledCheck" Content="Apply custom style when this state is active" Click="StateControl_Changed"/>
+
+                    <Grid Margin="0,6,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="115"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Appearance Mode" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,3"/>
+                            <ComboBox x:Name="StateModeCombo" SelectionChanged="StateCombo_Changed">
+                                <ComboBoxItem Content="Clear (100% Transparent)" Tag="Clear"/>
+                                <ComboBoxItem Content="Blur (Soft Glass)" Tag="Blur"/>
+                                <ComboBoxItem Content="Acrylic (Windows 11 Frosted)" Tag="Acrylic"/>
+                                <ComboBoxItem Content="Opaque (Solid Color)" Tag="Opaque"/>
+                                <ComboBoxItem Content="Normal (Windows Default)" Tag="Normal"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Tint Hex Color" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,3"/>
+                            <TextBox x:Name="StateColorHexBox" Style="{StaticResource ModernTextBox}" Padding="8,6" FontFamily="Consolas" LostFocus="StateHex_LostFocus"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Margin="0,2,0,2">
+                        <TextBlock Text="Tint Opacity / Darkness" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock x:Name="StateOpacityLabel" Text="0%" FontSize="11" FontWeight="Bold" FontFamily="Consolas" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <Slider x:Name="StateOpacitySlider" Minimum="0" Maximum="100" Value="0" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="StateOpacity_Changed" Margin="0,0,0,8"/>
+
+                    <TextBlock Text="Quick Tint Swatches" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                    <WrapPanel x:Name="TintSwatchesPanel"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 4. Multi-Monitor, Theme Sync & Pill Anti-Hide Placement -->
+            <Border Style="{StaticResource BentoCard}" Margin="0,0,0,10" Padding="12,10">
+                <StackPanel>
+                    <TextBlock Text="TASKBAR &amp; FLOATING PILL VISIBILITY" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,6"/>
+                    <CheckBox x:Name="AutoThemeColorCheck" Content="Auto-Match Taskbar Tint Color to Active DruTo Theme Accent" Click="MasterToggle_Changed"/>
+                    <CheckBox x:Name="AllMonitorsCheck" Content="Style Taskbars Across All Connected Monitors" Click="MasterToggle_Changed"/>
+
+                    <!-- 7 Floating Widget Visual Styles -->
+                    <TextBlock Text="FLOATING WIDGET STYLE (7 STYLES)" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,6"/>
+                    <WrapPanel x:Name="WidgetStylesPanel" Margin="0,0,0,8"/>
+
+                    <Grid Margin="0,4,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Floating Pill Placement" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,3"/>
+                            <ComboBox x:Name="PillPlacementCombo" SelectionChanged="PillCombo_Changed">
+                                <ComboBoxItem Content="On Taskbar (Always On Top)" Tag="OnTaskbar"/>
+                                <ComboBoxItem Content="Above Taskbar (Never Covered)" Tag="AboveTaskbar"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Pill Horizontal Dock" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,3"/>
+                            <ComboBox x:Name="PillDockCombo" SelectionChanged="PillCombo_Changed">
+                                <ComboBoxItem Content="Bottom-Left" Tag="BottomLeft"/>
+                                <ComboBoxItem Content="Bottom-Right" Tag="BottomRight"/>
+                                <ComboBoxItem Content="Free Drag" Tag="FreeDrag"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="Tip: DruTo now uses a real-time Windows focus hook to keep the pill above the taskbar even after clicking Start, or choose 'Above Taskbar' so it floats cleanly just over the bar."
+                               FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

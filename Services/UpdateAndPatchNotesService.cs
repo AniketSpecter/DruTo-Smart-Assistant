@@ -23,7 +23,7 @@ public class UpdateCheckResult
 
 public class UpdateAndPatchNotesService
 {
-    public const string CurrentVersion = "3.1.0";
+    public const string CurrentVersion = "3.1.1";
     private readonly SettingsService _settings;
     private readonly HttpClient _http;
 
@@ -31,11 +31,25 @@ public class UpdateAndPatchNotesService
     {
         _settings = settings;
         _http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("DruToSmartAssistant/3.1");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("DruToSmartAssistant/3.1.1");
     }
 
     public static List<PatchReleaseEntry> GetBuiltInPatchNotes() => new()
     {
+        new PatchReleaseEntry
+        {
+            Version = "v3.1.1",
+            Date = "2026-12-31",
+            Title = "Taskbar Studio (Translucent Taskbar), 7 Widget Styles, 16 Themes & Dynamic User Greeting",
+            Highlights = new()
+            {
+                "FIXED Floating Pill Hiding Behind Taskbar: Added real-time Windows focus hook (EVENT_SYSTEM_FOREGROUND) + 400ms keep-alive, real Shell_TrayWnd edge/auto-hide geometry, and new 'Above Taskbar (Never Covered)' placement option.",
+                "NEW Taskbar Studio Tab (Built-In TranslucentTB): Make your Windows 11 taskbar Clear, Blur, Acrylic, Opaque, or Normal across all monitors with dynamic Per-State Styles (Desktop, Maximized Window, Start/Search, Battery Saver), 1-click presets, theme-accent tint sync, safe auto-restore on exit, and conflict detection.",
+                "NEW 7 Floating Widget Styles: Fluent Glass, Dynamic Island, Borderless Clear (blends directly into a Clear taskbar!), Cyber Neon HUD, Accent Gradient, Frosted Light, and Minimal Chip — switchable from Taskbar Studio, Settings, or pill right-click.",
+                "NEW 16 Themes + Custom Theme Builder + Brand Logo Styles: Added Nord Frost, Dracula, Ocean Aqua, Rose Gold, Mono Slate, and Custom Hex Palette Builder plus adaptive Logo Styles (Original, Accent-Tinted, Monochrome, Hidden).",
+                "NEW Smart User Identity Greeting: Automatically greets each user by their Microsoft Account first name, e-mail prefix (e.g. ac@outlook.com -> 'Ac'), Windows username, or PC name — fully customizable with {name}, {pc}, {user}, {timeofday} templates (legacy default auto-migrated)."
+            }
+        },
         new PatchReleaseEntry
         {
             Version = "v3.1.0",

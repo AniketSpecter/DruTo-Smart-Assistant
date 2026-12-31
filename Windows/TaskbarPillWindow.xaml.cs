@@ -17,6 +17,8 @@ public partial class TaskbarPillWindow : Window
     private readonly AudioService _audioService;
     private readonly DispatcherTimer _topmostTimer;
     private bool _hiddenByFullscreen;
+    private Win32Helper.ForegroundWatcher? _fgWatcher;
+    private string _lastTaskbarSignature = "";
 
     private Point _mouseDownPoint;
     private bool _isDragging;
@@ -48,7 +50,7 @@ public partial class TaskbarPillWindow : Window
                 PositionFromSettings();
         };
 
-        _topmostTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.8) };
+        _topmostTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         _topmostTimer.Tick += (_, _) =>
         {
             if (_settingsService.Current.PillAutoHideFullscreen && _settingsService.Current.ShowTaskbarPill)
@@ -57,9 +59,22 @@ public partial class TaskbarPillWindow : Window
                 if (fs && IsVisible) { _hiddenByFullscreen = true; Hide(); return; }
                 if (!fs && _hiddenByFullscreen) { _hiddenByFullscreen = false; Show(); }
             }
-            if (IsVisible) Win32Helper.EnsureTopmostNoActivate(this);
+            if (!IsVisible) return;
+
+            // Taskbar moved / auto-hide toggled / resolution or DPI changed -> re-dock the pill automatically.
+            var (rect, edge, auto) = Win32Helper.GetTaskbarInfo();
+            string sig = $"{rect.Left},{rect.Top},{rect.Right},{rect.Bottom},{(int)edge},{auto}";
+            if (sig != _lastTaskbarSignature)
+            {
+                _lastTaskbarSignature = sig;
+                if (_settingsService.Current.PillDock != PillDockPreset.FreeDrag) PositionFromSettings();
+            }
+            Win32Helper.EnsureTopmostNoActivate(this);
         };
         _topmostTimer.Start();
+
+        Closed += (_, _) => { _topmostTimer.Stop(); _fgWatcher?.Dispose(); };
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged += (_, _) => Dispatcher.BeginInvoke(() => { if (_settingsService.Current.PillDock != PillDockPreset.FreeDrag) PositionFromSettings(); });
     }
 
     private void OnMouseWheel(object sender, MouseWheelEventArgs e)
@@ -77,15 +92,110 @@ public partial class TaskbarPillWindow : Window
         ApplyBackdrop();
         ApplyVisibilitySettings();
         PositionFromSettings();
+
+        // The instant the taskbar / Start menu / any app takes focus, re-raise the pill above it (fixes "pill hides behind taskbar").
+        _fgWatcher ??= new Win32Helper.ForegroundWatcher(() => Dispatcher.BeginInvoke(() =>
+        {
+            if (IsVisible) Win32Helper.EnsureTopmostNoActivate(this);
+        }));
     }
 
     public void ApplyBackdrop()
     {
-        // Do NOT apply rectangular Win32 ACCENT_ENABLE_ACRYLICBLURBEHIND on the pill:
-        // it paints sharp rectangular dark corners outside WPF's CornerRadius="20".
         // Pure WPF rounded translucent glass renders pixel-perfect smooth pill edges at any DPI.
         Win32Helper.SetAcrylicBlur(this, false, Colors.Transparent, 0);
         Win32Helper.ClearWindowRegion(this);
+        ApplyVisualStyle();
+    }
+
+    public void ApplyVisualStyle()
+    {
+        if (PillBorder == null || _settingsService == null) return;
+        var s = _settingsService.Current;
+        byte alpha = (byte)Math.Clamp(s.PillOpacity * 255, 110, 255);
+        Color accent = ThemeService.CurrentAccent;
+
+        // Reset text foreground to theme default first
+        TempText.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimaryBrush");
+        ConditionShortText.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondaryBrush");
+        CpuText.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimaryBrush");
+        RamText.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondaryBrush");
+
+        switch (s.PillStyle)
+        {
+            case PillVisualStyle.DynamicIsland:
+                PillBorder.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Max(225, (int)alpha), 6, 7, 11));
+                PillBorder.BorderBrush = new SolidColorBrush(Color.FromArgb(140, accent.R, accent.G, accent.B));
+                PillBorder.BorderThickness = new Thickness(1.2);
+                PillBorder.CornerRadius = new CornerRadius(22);
+                PillBorder.Padding = new Thickness(13, 5, 13, 5);
+                PillBorder.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 14, ShadowDepth = 2, Opacity = 0.55, Color = Colors.Black };
+                TempText.Foreground = Brushes.White;
+                ConditionShortText.Foreground = new SolidColorBrush(Color.FromRgb(165, 178, 198));
+                CpuText.Foreground = Brushes.White;
+                RamText.Foreground = new SolidColorBrush(Color.FromRgb(165, 178, 198));
+                break;
+
+            case PillVisualStyle.BorderlessClear:
+                PillBorder.Background = Brushes.Transparent;
+                PillBorder.BorderBrush = Brushes.Transparent;
+                PillBorder.BorderThickness = new Thickness(0);
+                PillBorder.CornerRadius = new CornerRadius(8);
+                PillBorder.Padding = new Thickness(6, 3, 6, 3);
+                PillBorder.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 4, ShadowDepth = 1, Opacity = 0.70, Color = Colors.Black };
+                break;
+
+            case PillVisualStyle.CyberNeon:
+                PillBorder.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Max(215, (int)alpha), 9, 10, 22));
+                PillBorder.BorderBrush = (Brush)Application.Current.Resources["AccentGradientBrush"];
+                PillBorder.BorderThickness = new Thickness(1.7);
+                PillBorder.CornerRadius = new CornerRadius(8);
+                PillBorder.Padding = new Thickness(11, 5, 11, 5);
+                PillBorder.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 14, ShadowDepth = 0, Opacity = 0.60, Color = accent };
+                TempText.Foreground = new SolidColorBrush(Color.FromRgb(240, 252, 255));
+                CpuText.Foreground = new SolidColorBrush(Color.FromRgb(240, 252, 255));
+                break;
+
+            case PillVisualStyle.AccentGradient:
+                PillBorder.Background = (Brush)Application.Current.Resources["HeroCardBrush"];
+                PillBorder.BorderBrush = (Brush)Application.Current.Resources["AccentBorderBrush"];
+                PillBorder.BorderThickness = new Thickness(1.3);
+                PillBorder.CornerRadius = new CornerRadius(20);
+                PillBorder.Padding = new Thickness(12, 5, 12, 5);
+                PillBorder.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 12, ShadowDepth = 1, Opacity = 0.38, Color = Colors.Black };
+                break;
+
+            case PillVisualStyle.FrostedLight:
+                PillBorder.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Max(220, (int)alpha), 244, 248, 253));
+                PillBorder.BorderBrush = new SolidColorBrush(Color.FromArgb(90, 15, 23, 42));
+                PillBorder.BorderThickness = new Thickness(1.1);
+                PillBorder.CornerRadius = new CornerRadius(20);
+                PillBorder.Padding = new Thickness(11, 5, 11, 5);
+                PillBorder.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 10, ShadowDepth = 1, Opacity = 0.25, Color = Colors.Black };
+                TempText.Foreground = new SolidColorBrush(Color.FromRgb(15, 23, 42));
+                ConditionShortText.Foreground = new SolidColorBrush(Color.FromRgb(71, 85, 105));
+                CpuText.Foreground = new SolidColorBrush(Color.FromRgb(15, 23, 42));
+                RamText.Foreground = new SolidColorBrush(Color.FromRgb(71, 85, 105));
+                break;
+
+            case PillVisualStyle.MinimalChip:
+                PillBorder.SetResourceReference(Border.BackgroundProperty, "PillBgBrush");
+                PillBorder.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
+                PillBorder.BorderThickness = new Thickness(1.0);
+                PillBorder.CornerRadius = new CornerRadius(12);
+                PillBorder.Padding = new Thickness(7, 3, 7, 3);
+                PillBorder.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 6, ShadowDepth = 1, Opacity = 0.24, Color = Colors.Black };
+                break;
+
+            default: // FluentGlass
+                PillBorder.SetResourceReference(Border.BackgroundProperty, "PillBgBrush");
+                PillBorder.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
+                PillBorder.BorderThickness = new Thickness(1.15);
+                PillBorder.CornerRadius = new CornerRadius(20);
+                PillBorder.Padding = new Thickness(11, 5, 11, 5);
+                PillBorder.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 10, ShadowDepth = 1, Opacity = 0.32, Color = Colors.Black };
+                break;
+        }
     }
 
     public void ApplyVisibilitySettings()
@@ -118,31 +228,64 @@ public partial class TaskbarPillWindow : Window
     public void PositionFromSettings()
     {
         var s = _settingsService.Current;
+        var dpi = VisualTreeHelper.GetDpi(this);
+        double sx = dpi.DpiScaleX <= 0 ? 1 : dpi.DpiScaleX;
+        double sy = dpi.DpiScaleY <= 0 ? 1 : dpi.DpiScaleY;
+
         var workArea = SystemParameters.WorkArea;
-        var screenW = SystemParameters.PrimaryScreenWidth;
-        var screenH = SystemParameters.PrimaryScreenHeight;
-        double taskbarHeight = Math.Max(40, screenH - workArea.Bottom);
+        double screenW = SystemParameters.PrimaryScreenWidth;
+        double screenH = SystemParameters.PrimaryScreenHeight;
 
         double pillW = ActualWidth > 20 ? ActualWidth : 340;
         double pillH = ActualHeight > 20 ? ActualHeight : 38;
 
-        double taskbarTop = workArea.Bottom + Math.Max(2, (taskbarHeight - pillH) / 2.0);
-        if (taskbarTop + pillH > screenH) taskbarTop = screenH - pillH - 2;
+        // Real taskbar rectangle (physical px -> DIPs)
+        var (rect, edge, autoHide) = Win32Helper.GetTaskbarInfo();
+        bool haveRect = rect.Right > rect.Left && rect.Bottom > rect.Top;
+        double tbL = rect.Left / sx, tbT = rect.Top / sy, tbR = rect.Right / sx, tbB = rect.Bottom / sy;
+        bool above = s.PillPlacementMode == PillPlacement.AboveTaskbar;
+
+        double top;
+        double leftBase = 12;
+        double rightBase = Math.Max(12, screenW - pillW - 230);
+
+        if (!haveRect || autoHide)
+        {
+            // Taskbar hidden or unknown -> float safely at the bottom edge so it is never lost.
+            top = screenH - pillH - 6;
+        }
+        else if (edge == Win32Helper.TaskbarEdge.Bottom)
+        {
+            top = above ? tbT - pillH - 4 : tbT + Math.Max(0, ((tbB - tbT) - pillH) / 2.0);
+        }
+        else if (edge == Win32Helper.TaskbarEdge.Top)
+        {
+            top = above ? tbB + 4 : tbT + Math.Max(0, ((tbB - tbT) - pillH) / 2.0);
+        }
+        else
+        {
+            // Vertical taskbar (left/right): a horizontal pill cannot sit inside it -> dock in the free corner next to it.
+            top = workArea.Bottom - pillH - 8;
+            leftBase = edge == Win32Helper.TaskbarEdge.Left ? tbR + 8 : 12;
+            rightBase = edge == Win32Helper.TaskbarEdge.Right ? tbL - pillW - 8 : rightBase;
+        }
+
+        top = Math.Clamp(top, 0, Math.Max(0, screenH - pillH));
 
         if (s.PillDock == PillDockPreset.BottomLeft)
         {
-            Left = 12;
-            Top = taskbarTop;
+            Left = leftBase;
+            Top = top;
         }
         else if (s.PillDock == PillDockPreset.BottomRight)
         {
-            Left = Math.Max(12, screenW - pillW - 230);
-            Top = taskbarTop;
+            Left = Math.Max(12, rightBase);
+            Top = top;
         }
         else
         {
             double x = s.PillLeft;
-            double y = s.PillTop < 0 ? taskbarTop : s.PillTop;
+            double y = s.PillTop < 0 ? top : s.PillTop;
             Left = Math.Clamp(x, 0, Math.Max(0, screenW - pillW));
             Top = Math.Clamp(y, 0, Math.Max(0, screenH - pillH));
         }
@@ -247,6 +390,38 @@ public partial class TaskbarPillWindow : Window
         var snapRight = new MenuItem { Header = "Dock: Bottom-Right" };
         snapRight.Click += (_, _) => { _settingsService.Current.PillDock = PillDockPreset.BottomRight; _settingsService.Save(); PositionFromSettings(); };
         menu.Items.Add(snapRight);
+
+        var placeItem = new MenuItem
+        {
+            Header = _settingsService.Current.PillPlacementMode == PillPlacement.AboveTaskbar
+                ? "Placement: Move Onto Taskbar"
+                : "Placement: Float Above Taskbar (Never Covered)"
+        };
+        placeItem.Click += (_, _) =>
+        {
+            _settingsService.Current.PillPlacementMode = _settingsService.Current.PillPlacementMode == PillPlacement.AboveTaskbar
+                ? PillPlacement.OnTaskbar : PillPlacement.AboveTaskbar;
+            _settingsService.Save();
+            PositionFromSettings();
+        };
+        menu.Items.Add(placeItem);
+
+        var styleMenu = new MenuItem { Header = "Widget Style (7 Styles)" };
+        foreach (var st in Enum.GetValues<PillVisualStyle>())
+        {
+            var cap = st;
+            var mi = new MenuItem
+            {
+                Header = (st == _settingsService.Current.PillStyle ? "✓ " : "   ") + st.ToString()
+            };
+            mi.Click += (_, _) => { _settingsService.Current.PillStyle = cap; _settingsService.Save(); ApplyVisualStyle(); };
+            styleMenu.Items.Add(mi);
+        }
+        menu.Items.Add(styleMenu);
+
+        var taskbarStudioItem = new MenuItem { Header = "Open Taskbar Studio (Translucent Taskbar)…" };
+        taskbarStudioItem.Click += (_, _) => OpenSpecificTabRequested?.Invoke("Taskbar");
+        menu.Items.Add(taskbarStudioItem);
 
         var toggleToday = new MenuItem { Header = _settingsService.Current.PillShowTodayData ? "Hide Today's Data Badge" : "Show Today's Data Badge" };
         toggleToday.Click += (_, _) => { _settingsService.Current.PillShowTodayData = !_settingsService.Current.PillShowTodayData; _settingsService.Save(); };
